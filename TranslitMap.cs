@@ -1,0 +1,206 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public static class TranslITMap
+{
+    static readonly string ConfigPath =
+        Path.Combine(AppContext.BaseDirectory, "transliteration.json");
+
+    public static List<string> Layouts { get; set; } = new();
+    public static List<string[]> Map { get; set; } = new();
+    public static string? TargetLayout { get; set; } = "ru";
+
+    public static string ConfigFilePath => ConfigPath;
+
+    static TranslITMap() => Reload();
+
+    public static void Reload()
+    {
+        if (File.Exists(ConfigPath))
+        {
+            try
+            {
+                var cfg =
+                    JsonSerializer.Deserialize<TranslitConfig>(
+                        File.ReadAllText(ConfigPath)
+                    );
+
+                if (cfg != null && cfg.Map.Count > 0)
+                {
+                    Layouts = cfg.Layouts;
+                    Map = cfg.Map;
+                    TargetLayout = cfg.TargetLayout;
+
+                    return;
+                }
+            }
+            catch { }
+        }
+
+        LoadDefault();
+    }
+
+    public static void Save()
+    {
+        var cfg = new TranslitConfig
+        {
+            Layouts = Layouts,
+            Map = Map,
+            TargetLayout = TargetLayout
+        };
+
+        var json =
+            JsonSerializer.Serialize(
+                cfg,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+        File.WriteAllText(ConfigPath, json);
+    }
+
+    public static void ResetToDefault()
+    {
+        LoadDefault();
+        Save();
+    }
+
+    static void LoadDefault()
+    {
+        const string ru =
+            "ёйцукенгшщзхъфывапролджэячсмитьбю";
+
+        const string en =
+            "`qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+
+        // Ukrainian ё -> ї, э -> є, etc.
+        const string uk =
+            "'йцукенгшщзхїфівапролджєячсмитьбю";
+
+        Layouts = new List<string> { "ru", "en", "uk" };
+
+        Map = new List<string[]>();
+
+        int len = Math.Min(
+            ru.Length,
+            Math.Min(en.Length, uk.Length)
+        );
+
+        for (int i = 0; i < len; i++)
+        {
+            Map.Add(
+                new[]
+                {
+                    ru[i].ToString(),
+                    en[i].ToString(),
+                    uk[i].ToString()
+                }
+            );
+        }
+    }
+
+    // Auto-detects source layout (most matching chars), maps to next layout column.
+    public static string Convert(string text)
+    {
+        if (string.IsNullOrEmpty(text)
+            || Layouts.Count < 2
+            || Map.Count == 0)
+        {
+            return text;
+        }
+
+        int n = Layouts.Count;
+
+        int[] votes = new int[n];
+
+        foreach (char c in text)
+        {
+            bool found = false;
+
+            for (int col = 0; col < n && !found; col++)
+            {
+                foreach (var row in Map)
+                {
+                    if (col < row.Length
+                        && row[col].Length == 1
+                        && row[col][0] == c)
+                    {
+                        votes[col]++;
+                        found = true;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        int srcCol = 0;
+
+        for (int i = 1; i < n; i++)
+        {
+            if (votes[i] > votes[srcCol])
+                srcCol = i;
+        }
+
+        int dstCol;
+
+        if (TargetLayout != null)
+        {
+            int idx = Layouts.IndexOf(TargetLayout);
+
+            if (idx < 0 || idx == srcCol)
+                return text; // already in target layout
+
+            dstCol = idx;
+        }
+        else
+        {
+            // Auto: toggle between the first two layouts (ru ↔ en),
+            // regardless of how many layouts exist
+            dstCol = (srcCol == 0) ? 1 : 0;
+        }
+
+        var lookup = new Dictionary<char, char>();
+
+        foreach (var row in Map)
+        {
+            if (srcCol < row.Length
+                && dstCol < row.Length
+                && row[srcCol].Length == 1
+                && row[dstCol].Length == 1)
+            {
+                lookup[row[srcCol][0]] = row[dstCol][0];
+            }
+        }
+
+        var result = new char[text.Length];
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            result[i] =
+                lookup.TryGetValue(text[i], out char mapped)
+                    ? mapped
+                    : text[i];
+        }
+
+        return new string(result);
+    }
+}
+
+public class TranslitConfig
+{
+    [JsonPropertyName("layouts")]
+    public List<string> Layouts { get; set; } = new();
+
+    [JsonPropertyName("map")]
+    public List<string[]> Map { get; set; } = new();
+
+    [JsonPropertyName("targetLayout")]
+    public string? TargetLayout { get; set; } = null;
+}
+
