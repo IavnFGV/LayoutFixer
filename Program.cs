@@ -454,7 +454,21 @@ static void ClipboardSetText(string text)
         base.WndProc(ref m);
     }
 
-    void CycleLayout()
+    static ushort? GetLanguageId(string layout)
+    {
+        return layout.Trim().ToLowerInvariant() switch
+        {
+            "en" => 0x0409,
+            "ru" => 0x0419,
+            "uk" or "ua" => 0x0422,
+            _ => null
+        };
+    }
+
+    static bool HasLanguage(IntPtr keyboardLayout, ushort languageId) =>
+        unchecked((ushort)keyboardLayout.ToInt64()) == languageId;
+
+    void SwitchLayout(string? destinationLayout)
     {
         try
         {
@@ -474,10 +488,36 @@ static void ClipboardSetText(string text)
 
             GetKeyboardLayoutList(count, layouts);
 
+            if (layouts.Length == 0)
+            {
+                Log("SwitchLayout: no installed layouts");
+                return;
+            }
+
             int idx = Array.IndexOf(layouts, current);
 
-            IntPtr next =
-                layouts[(idx + 1) % layouts.Length];
+            ushort? languageId = destinationLayout == null
+                ? null
+                : GetLanguageId(destinationLayout);
+
+            IntPtr next = languageId == null
+                ? layouts[(Math.Max(idx, -1) + 1) % layouts.Length]
+                : Array.Find(
+                    layouts,
+                    hkl => HasLanguage(hkl, languageId.Value)
+                );
+
+            if (next == IntPtr.Zero)
+            {
+                Log($"SwitchLayout: '{destinationLayout}' is not installed");
+                return;
+            }
+
+            if (next == current)
+            {
+                Log($"SwitchLayout: already '{destinationLayout}'");
+                return;
+            }
 
             // Try WM_INPUTLANGCHANGEREQUEST to focused child control
             AttachThreadInput(ourThread, targetThread, true);
@@ -513,24 +553,47 @@ static void ClipboardSetText(string text)
                     GetWindowThreadProcessId(hwnd, IntPtr.Zero)
                 );
 
-            if (after == current)
+            bool switched = languageId == null
+                ? after != current
+                : HasLanguage(after, languageId.Value);
+
+            if (!switched)
             {
-                // Electron/browser app - fallback to Win+Space
                 Log("WM_INPUTLANGCHANGEREQUEST ignored - fallback Win+Space");
 
-                SimulateWinSpace();
+                for (int attempt = 0; attempt < layouts.Length; attempt++)
+                {
+                    SimulateWinSpace();
+                    System.Threading.Thread.Sleep(100);
+
+                    after = GetKeyboardLayout(
+                        GetWindowThreadProcessId(hwnd, IntPtr.Zero)
+                    );
+
+                    switched = languageId == null
+                        ? after != current
+                        : HasLanguage(after, languageId.Value);
+
+                    if (switched)
+                        break;
+                }
+            }
+
+            if (switched)
+            {
+                Log(
+                    $"Layout: {idx} -> {Array.IndexOf(layouts, after)} " +
+                    $"('{destinationLayout ?? "next"}', of {count})"
+                );
             }
             else
             {
-                Log(
-                    $"Cycle: layout {idx} -> " +
-                    $"{(idx + 1) % layouts.Length} (of {count})"
-                );
+                Log($"SwitchLayout FAILED: could not select '{destinationLayout ?? "next"}'");
             }
         }
         catch (Exception ex)
         {
-            Log($"CycleLayout ERROR: {ex.Message}");
+            Log($"SwitchLayout ERROR: {ex.Message}");
         }
     }
 
@@ -556,8 +619,6 @@ static void ClipboardSetText(string text)
             UIntPtr.Zero
         );
     }
-
-    void SwitchLayout() => CycleLayout();
 
     void SimulateCtrlV()
     {
@@ -623,13 +684,13 @@ static void ClipboardSetText(string text)
                 return;
             }
 
-            string converted = ConvertText(text);
+            string converted = ConvertText(text, out string? destinationLayout);
 
-            Log($"Converted: \"{converted}\"");
+            Log($"Converted to '{destinationLayout ?? "unknown"}': \"{converted}\"");
 
             ClipboardSetText(converted);
 
-            SwitchLayout();
+            SwitchLayout(destinationLayout);
 
             if (_preview == null || _preview.IsDisposed)
             {
@@ -662,8 +723,8 @@ static void ClipboardSetText(string text)
         }
     }
 
-    string ConvertText(string text) =>
-        TranslITMap.Convert(text);
+    string ConvertText(string text, out string? destinationLayout) =>
+        TranslITMap.Convert(text, out destinationLayout);
 
     [STAThread]
     public static void Main()

@@ -11,7 +11,7 @@ public static class TranslITMap
 
     public static List<string> Layouts { get; set; } = new();
     public static List<string[]> Map { get; set; } = new();
-    public static string? TargetLayout { get; set; } = "ru";
+    public static string? TargetLayout { get; set; } = null;
 
     public static string ConfigFilePath => ConfigPath;
 
@@ -82,13 +82,23 @@ public static class TranslITMap
         const string uk =
             "'йцукенгшщзхїфівапролджєячсмитьбю";
 
+        // Unicode escapes keep the built-in map independent of source-file encoding.
+        const string ruKeys =
+            "\u0451\u0439\u0446\u0443\u043A\u0435\u043D\u0433\u0448\u0449\u0437\u0445\u044A\u0444\u044B\u0432\u0430\u043F\u0440\u043E\u043B\u0434\u0436\u044D\u044F\u0447\u0441\u043C\u0438\u0442\u044C\u0431\u044E";
+
+        const string ukKeys =
+            "'\u0439\u0446\u0443\u043A\u0435\u043D\u0433\u0448\u0449\u0437\u0445\u0457\u0444\u0456\u0432\u0430\u043F\u0440\u043E\u043B\u0434\u0436\u0454\u044F\u0447\u0441\u043C\u0438\u0442\u044C\u0431\u044E";
+
+        _ = ru;
+        _ = uk;
+        TargetLayout = null;
         Layouts = new List<string> { "ru", "en", "uk" };
 
         Map = new List<string[]>();
 
         int len = Math.Min(
-            ru.Length,
-            Math.Min(en.Length, uk.Length)
+            ruKeys.Length,
+            Math.Min(en.Length, ukKeys.Length)
         );
 
         for (int i = 0; i < len; i++)
@@ -96,17 +106,22 @@ public static class TranslITMap
             Map.Add(
                 new[]
                 {
-                    ru[i].ToString(),
+                    ruKeys[i].ToString(),
                     en[i].ToString(),
-                    uk[i].ToString()
+                    ukKeys[i].ToString()
                 }
             );
         }
     }
 
     // Auto-detects source layout (most matching chars), maps to next layout column.
-    public static string Convert(string text)
+    public static string Convert(string text) =>
+        Convert(text, out _);
+
+    public static string Convert(string text, out string? destinationLayout)
     {
+        destinationLayout = null;
+
         if (string.IsNullOrEmpty(text)
             || Layouts.Count < 2
             || Map.Count == 0)
@@ -153,8 +168,8 @@ public static class TranslITMap
         {
             int idx = Layouts.IndexOf(TargetLayout);
 
-            if (idx < 0 || idx == srcCol)
-                return text; // already in target layout
+            if (idx < 0)
+                return text;
 
             dstCol = idx;
         }
@@ -164,6 +179,11 @@ public static class TranslITMap
             // regardless of how many layouts exist
             dstCol = (srcCol == 0) ? 1 : 0;
         }
+
+        destinationLayout = Layouts[dstCol];
+
+        if (dstCol == srcCol)
+            return text; // already in target layout
 
         var lookup = new Dictionary<char, char>();
 
@@ -203,4 +223,3 @@ public class TranslitConfig
     [JsonPropertyName("targetLayout")]
     public string? TargetLayout { get; set; } = null;
 }
-
