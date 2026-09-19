@@ -31,5 +31,6 @@ jobs:
         run: >-
           gh release create "${{ github.ref_name }}"
           "release/LayoutFixer.exe"
+          "install-dotnet.ps1"
           --title "LayoutFixer ${{ github.ref_name }}"
           --generate-notes

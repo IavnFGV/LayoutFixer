@@ -2,12 +2,9 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
-using Microsoft.Win32.TaskScheduler;
 
 public class SettingsForm : Form
 {
-    const string TaskName = "LayoutFixer";
-
     private readonly App _app;
     private CheckBox chkAutostart;
     private Button btnOpenLog;
@@ -46,12 +43,13 @@ public class SettingsForm : Form
         // --- Autostart
         chkAutostart = new CheckBox
         {
-            Text = "Start with Windows (Task Scheduler)",
+            Text = "Start with Windows",
             AutoSize = true,
-            Checked = IsTaskRegistered()
+            Checked = StartupRegistration.IsEnabled()
         };
 
         chkAutostart.CheckedChanged += OnAutostartChanged;
+        Activated += (s, e) => RefreshAutostartState();
 
         layout.Controls.Add(chkAutostart);
 
@@ -224,16 +222,6 @@ public class SettingsForm : Form
 
         btnPanel.Controls.Add(btnOpenLog);
 
-        var btnUnregister = new Button
-        {
-            Text = "Unregister task",
-            Width = 110
-        };
-
-        btnUnregister.Click += OnUnregister;
-
-        btnPanel.Controls.Add(btnUnregister);
-
         var btnTable = new Button
         {
             Text = "Edit Table",
@@ -253,106 +241,18 @@ public class SettingsForm : Form
         btnPanel.Controls.Add(btnTable);
     }
 
-    static bool IsTaskRegistered()
+    void RefreshAutostartState()
     {
-        try
-        {
-            using var ts = new TaskService();
-
-            return ts.FindTask(TaskName) != null;
-        }
-        catch
-        {
-            return false;
-        }
+        chkAutostart.CheckedChanged -= OnAutostartChanged;
+        chkAutostart.Checked = StartupRegistration.IsEnabled();
+        chkAutostart.CheckedChanged += OnAutostartChanged;
     }
 
     void OnAutostartChanged(object? sender, EventArgs e)
     {
-        try
-        {
-            if (chkAutostart.Checked)
-                RegisterTask();
-            else
-                UnregisterTask();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                "Error: " + ex.Message,
-                "LayoutFixer",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error
-            );
-
-            chkAutostart.CheckedChanged -= OnAutostartChanged;
-            chkAutostart.Checked = !chkAutostart.Checked;
-            chkAutostart.CheckedChanged += OnAutostartChanged;
-        }
+        if (!StartupRegistration.SetEnabled(chkAutostart.Checked))
+            RefreshAutostartState();
     }
-
-    static void RegisterTask()
-{
-    string exe = Process.GetCurrentProcess().MainModule?.FileName
-                 ?? AppContext.BaseDirectory + "LayoutFixer.exe";
-
-    using var ts = new TaskService();
-
-    var td = ts.NewTask();
-
-    td.Settings.ExecutionTimeLimit = TimeSpan.Zero;
-    td.Settings.RestartCount = 10;
-    td.Settings.RestartInterval = TimeSpan.FromMinutes(1);
-    td.Settings.MultipleInstances = TaskInstancesPolicy.IgnoreNew;
-
-    td.Triggers.Add(new LogonTrigger { UserId = Environment.UserName });
-    td.Actions.Add(new ExecAction(exe));
-
-    ts.RootFolder.RegisterTaskDefinition(TaskName, td);
-}
-
-static void UnregisterTask()
-{
-    using var ts = new TaskService();
-
-    ts.RootFolder.DeleteTask(TaskName, false);
-}
-
-void OnUnregister(object? sender, EventArgs e)
-{
-    if (MessageBox.Show(
-            "Remove LayoutFixer from Task Scheduler?",
-            "LayoutFixer",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question
-        ) == DialogResult.Yes)
-    {
-        try
-        {
-            UnregisterTask();
-
-            chkAutostart.CheckedChanged -= OnAutostartChanged;
-            chkAutostart.Checked = false;
-            chkAutostart.CheckedChanged += OnAutostartChanged;
-
-            MessageBox.Show(
-                "Task removed.",
-                "LayoutFixer",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                "Error: " + ex.Message,
-                "LayoutFixer",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error
-            );
-        }
-    }
-}
 
 void OnOpenLog(object? sender, EventArgs e)
 {

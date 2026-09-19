@@ -344,6 +344,26 @@ static void ClipboardSetText(string text)
             f.Show();
         });
 
+        var startupItem = new ToolStripMenuItem("Start with Windows")
+        {
+            CheckOnClick = true,
+            Checked = StartupRegistration.IsEnabled()
+        };
+
+        startupItem.Click += (s, e) =>
+        {
+            bool requestedState = startupItem.Checked;
+            if (!StartupRegistration.SetEnabled(requestedState))
+                startupItem.Checked = StartupRegistration.IsEnabled();
+        };
+
+        menu.Opening += (s, e) =>
+        {
+            startupItem.Checked = StartupRegistration.IsEnabled();
+        };
+
+        menu.Items.Add(startupItem);
+
         menu.Items.Add("-");
 
         menu.Items.Add("Exit", null, (s, e) =>

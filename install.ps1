@@ -5,6 +5,7 @@ $ErrorActionPreference = "Stop"
 $TaskName  = "LayoutFixer"
 $OutputDir = Join-Path $PSScriptRoot "publish_single"
 $ExePath   = Join-Path $OutputDir "LayoutFixer.exe"
+$RunKeyPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 $DotnetMin = [Version]"8.0"
 
 $SdkUrl = "https://dotnet.microsoft.com/en-us/download/dotnet/8.0"
@@ -67,6 +68,22 @@ function Show-InstallGuidance {
         "^(m|M)$" { Start-Process $WebUrl }
         "^(n|N)$" { }
         default { Start-Process "companyportal:" }
+    }
+}
+
+function Remove-LegacyScheduledTask {
+    try {
+        $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+        if ($task) {
+            Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction Stop
+            Write-Host " Removed legacy scheduled task '$TaskName'." -ForegroundColor Gray
+        }
+        else {
+            Write-Host " Legacy scheduled task not found." -ForegroundColor Gray
+        }
+    }
+    catch {
+        Write-Warning "Could not remove legacy scheduled task '$TaskName': $($_.Exception.Message)"
     }
 }
 
@@ -155,30 +172,18 @@ finally {
 Write-Host " Built: $ExePath" -ForegroundColor Green
 
 # ------------------------------------------------------------
-# 4. Register Task Scheduler (autostart)
+# 4. Configure per-user autostart and remove the legacy task
 # ------------------------------------------------------------
-Write-Host "`n[4/5] Registering autostart..." -ForegroundColor Cyan
+Write-Host "`n[4/5] Configuring autostart..." -ForegroundColor Cyan
 
-$existing = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+Remove-LegacyScheduledTask
 
-if ($existing) {
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-    Write-Host " Removed existing task." -ForegroundColor Gray
-}
+New-Item -Path $RunKeyPath -Force | Out-Null
+$StartupCommand = '"' + $ExePath + '"'
+New-ItemProperty -Path $RunKeyPath -Name "LayoutFixer" -Value $StartupCommand `
+    -PropertyType String -Force | Out-Null
 
-$action = New-ScheduledTaskAction -Execute $ExePath
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-
-$settings = New-ScheduledTaskSettingsSet `
-    -ExecutionTimeLimit 0 `
-    -RestartCount 10 `
-    -RestartInterval (New-TimeSpan -Minutes 1) `
-    -MultipleInstances IgnoreNew
-
-Register-ScheduledTask -TaskName $TaskName -Action $action `
-    -Trigger $trigger -Settings $settings -RunLevel Limited -Force | Out-Null
-
-Write-Host " Registered: starts at login, restarts on crash." -ForegroundColor Green
+Write-Host " Registered in HKCU Run: $StartupCommand" -ForegroundColor Green
 
 # ------------------------------------------------------------
 # 5. Launch
