@@ -30,7 +30,7 @@
 
 ## Установка
 
-Скачайте `PocketIris-…-win-x64-setup.exe` со страницы [Releases](https://github.com/IavnFGV/LayoutFixer/releases) и запустите. Нужна Windows 10 или 11 (x64). Права администратора не нужны, .NET уже внутри.
+Скачайте `PocketIris-…-win-x64-setup.exe` со страницы [Releases](https://github.com/IavnFGV/pocket-iris/releases) и запустите. Нужна Windows 10 или 11 (x64). Права администратора не нужны, .NET уже внутри.
 
 Если стоит LayoutFixer 0.6, закройте его: сочетание клавиш может быть только у одной программы. Когда прежняя программа запускалась вместе с Windows, Ирис сам заберёт её сочетание, таблицу букв и автозапуск. Иначе положите её файлы `settings.json` и `transliteration.json` в `%LOCALAPPDATA%\LayoutFixer` до первого запуска.
 
@@ -61,14 +61,14 @@
 
 ## In English
 
-**Pocket Iris** fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. Select the text and press `Ctrl+Alt+F8`: it is corrected in place. If you agree that the program remembers your last keys (only in memory, off by default), it also corrects what you have just typed without selecting. Text in the clipboard is corrected only after a yes. Download the installer from [Releases](https://github.com/IavnFGV/LayoutFixer/releases); no administrator rights and no separate .NET are needed. The program speaks English and Russian. It was called LayoutFixer before.
+**Pocket Iris** fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. Select the text and press `Ctrl+Alt+F8`: it is corrected in place. If you agree that the program remembers your last keys (only in memory, off by default), it also corrects what you have just typed without selecting. Text in the clipboard is corrected only after a yes. Download the installer from [Releases](https://github.com/IavnFGV/pocket-iris/releases); no administrator rights and no separate .NET are needed. The program speaks English and Russian. It was called LayoutFixer before.
 
 ## Разработка
 
 Нужен .NET SDK 8. Общий вид, движение, обновления и отзывы берутся из Палисадника, он подключён как submodule.
 
 ```powershell
-git clone --recurse-submodules https://github.com/IavnFGV/LayoutFixer
+git clone --recurse-submodules https://github.com/IavnFGV/pocket-iris
 dotnet test tests/LayoutFixer.Tests
 dotnet run --project src/LayoutFixer -- --demo          # свои настройки, без сочетания клавиш
 dotnet run --project src/LayoutFixer -- --shot снимки   # снимки окон для README

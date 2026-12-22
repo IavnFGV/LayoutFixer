@@ -22,7 +22,7 @@ internal sealed class Services
     internal Services(bool demo)
     {
         var folder = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-        App = AppInfo.From(typeof(Services).Assembly, "pocket-iris", "IavnFGV/LayoutFixer", "PocketIris", AppFolder.Path, "{6E0B7C52-3F0E-4C57-9B1B-6C7D5A3E4F18}") with
+        App = AppInfo.From(typeof(Services).Assembly, "pocket-iris", "IavnFGV/pocket-iris", "PocketIris", AppFolder.Path, "{6E0B7C52-3F0E-4C57-9B1B-6C7D5A3E4F18}") with
         {
             ReportSettings = Path.Combine(folder, "report-hub.json"),
             InstallRoot = Path.GetDirectoryName(folder) ?? folder,
