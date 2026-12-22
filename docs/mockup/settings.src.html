@@ -25,7 +25,7 @@ figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}figure canva
 <div id="choices"></div>
 <h2>Подсказка</h2><p>Во всех трёх вариантах ирис остаётся цветком и не складывается в бутон. <button id="again" style="background:#6A35C9;color:#fff">Показать ещё раз</button> <button id="slow">Медленнее</button></p><div class="two" id="hints"></div>
 <h2>Как это будет в окне</h2><p>Разделы нажимаются. «Набранное» и «Вид» теперь отдельные разделы, как в Стенографе. Значок «Вид» взят оттуда, остальные общие из Палисадника.</p><div class="two" id="windows"></div>
-<h2>Как это будет в меню у часов</h2><p>Нажмите на строку с ухом: память включится и выключится.</p><div class="two" id="menus"></div>
+<h2>Как это будет в меню у часов</h2><p>Нажмите на строку «Запоминать набранное»: память включится и выключится. Цветок вверху оживает под мышью и один раз при открытии меню. <button id="open" style="background:#6A35C9;color:#fff">Как при открытии</button></p><div class="two" id="menus"></div>
 </main>
 <script>/*DATA*/</script><script>/*RAYS*/</script>
 <script>
@@ -55,6 +55,11 @@ function icon(id,size,th,owner,chosen=()=>false){const c=canvas(size,size);let p
  c.show=n=>{id=n;draw()};const goal=()=>over||chosen()?1:0;function draw(){const e=smooth(p),k=mix(1,.86,e);c.g.clearRect(0,0,size,size);const s=shape(id);paint(c.g,e<=0?s:e>=1?RING:s.map((r,i)=>({...rayBlend(r,RING[i],e),hero:RING[i].hero})),size/2,size/2,pad*k,th,e)}
  const step=dt=>{const g=goal();if(still)p=g;p=g>p?Math.min(1,p+dt/T('hover')):Math.max(0,p-dt/T('hover'));draw();return p!==g};c.refresh=()=>{draw();wake(step)};live.push(c);const o=owner??c;o.addEventListener('mouseenter',()=>{over=true;wake(step)});o.addEventListener('mouseleave',()=>{over=false;wake(step)});p=goal();draw();return c}
 function flower(size,th,count=48){const c=canvas(size,size);paint(c.g,flowerRays(F,count),size/2,size/2,size*.38,th,1);return c}
+// The flower of the program: draws its petals in a little (never into a bud) and opens under the mouse of its row, and once by itself.
+const blooms=[];
+function alive(size,th,owner){const c=canvas(size,size);let t=9;const whole=T('hover')*2+T('shake');
+ const draw=()=>{const h=T('hover'),open=t<h?1-smooth(t/h)*.25:t<2*h?.75+.25*smooth((t-h)/h):1,q=clamp((t-2*h)/T('shake')),swing=t>=2*h&&t<whole?12*(1-q)**2*Math.sin(5*Math.PI*q)*Math.PI/180:0;c.g.clearRect(0,0,size,size);paint(c.g,flowerRays(F,48,{open,swing}),size/2,size/2,size*.38,th,1)};
+ const step=dt=>{t+=dt;draw();return t<whole},play=()=>{if(!still&&t>=whole){t=0;wake(step)}};owner.addEventListener('mouseenter',play);blooms.push(play);draw();return c}
 function skin(e,th){e.classList.add('skin');e.style.cssText+=`;--surface:${th.t.surface.slice(0,7)};--raised:${th.t.raised};--ink:${th.t.ink};--muted:${th.t.muted};--line:${th.t.line};--accent:${th.c.accent};--tint:${th.c.accent}1c`;return e}
 const html=s=>{const e=el('div');e.innerHTML=s;return e},check=(t,on)=>`<div class="check ${on?'on':''}"><b>✓</b>${t}</div>`,pick=(a,n)=>`<div class="pick">${a.map((x,i)=>`<span class="${i===n?'on':''}">${x}</span>`).join('')}</div>`;
 const PAGES=[['fix','Исправление',`<h3>Исправление</h3><h4>Сочетание клавиш</h4><p>Выделите текст и нажмите сочетание. Скопированный текст тоже исправится, если вы согласитесь.</p><div class="field">Ctrl+Alt+F8</div><h4>Работа</h4>${check('Показывать исправленное слово рядом с текстом',1)}${check('Запускать вместе с Windows',1)}`],
@@ -66,10 +71,10 @@ const PAGES=[['fix','Исправление',`<h3>Исправление</h3><h4
 ['about','О программе',`<h3>О программе</h3><p>Ирис исправляет раскладку: «ghbdtn» становится «привет».</p>`]];
 for(const th of themes){let at=1;const items=[],page=el('div',{class:'page'}),nav=el('nav');PAGES.forEach(([id,name],i)=>{const b=el('button',{onclick:()=>{at=i;turn()}});const c=icon(id,22,th,b,()=>chosen.select==='a'&&at===i);b.append(c,el('span',{},name));items.push([b,c]);nav.append(b)});nav.append(el('small',{},'Версия 0.7.0, сборка 3'));
  function turn(){items.forEach(([b,c],i)=>{b.setAttribute('aria-current',i===at);c.refresh()});page.replaceChildren(html(PAGES[at][2]))}turn();
- document.getElementById('windows').append(skin(el('div',{class:'win'},el('header',{},flower(34,th),'Ирис',el('i',{},'×')),nav,page),th))}
+ document.getElementById('windows').append(skin(el('div',{class:'win'},(h=>{h.append(alive(34,th,h),'Ирис',el('i',{},'×'));return h})(el('header')),nav,page),th))}
 for(const th of themes){const box=el('div',{class:'row'});for(const start of[false,true]){let on=start;const state=el('div',{class:'state'}),ear=el('button',{onclick:()=>{on=!on;fill()}}),word=el('span'),pic=icon(on?'deaf':'listen',26,th,ear);ear.append(pic,word);
   function fill(){state.innerHTML=on?'Наберите или выделите текст и нажмите Ctrl+Alt+F8<small>Помню набранное: до 200 знаков</small>':'Выделите текст и нажмите Ctrl+Alt+F8';word.textContent=on?'Не запоминать набранное':'Запоминать набранное…';pic.show(on?'deaf':'listen')}fill();
-  const line=(id,name)=>{const b=el('button');b.append(icon(id,26,th,b),name);return b};box.append(el('div',{class:'menu'},el('div',{class:'name'},flower(26,th),'Ирис'),state,line('rename','Исправить вручную'),ear,line('settings','Настройки'),el('hr'),el('button',{},'Выйти')))}
+  const line=(id,name)=>{const b=el('button');b.append(icon(id,26,th,b),name);return b};box.append(el('div',{class:'menu'},(h=>{h.append(alive(26,th,h),'Ирис');return h})(el('div',{class:'name'})),state,line('rename','Исправить вручную'),ear,line('settings','Настройки'),el('hr'),el('button',{},'Выйти')))}
  document.getElementById('menus').append(skin(el('div',{class:'panel'},box),th))}
 const GROUPS=[['listen','«Запоминать набранное»: ухо и другие идеи','Слева «запоминать», справа «не запоминать».',[['a','Ухо и щелчки, выключено – перечёркнуто'],['b','Ухо и клавиша, выключено – перечёркнуто'],['c','Ухо и волны, выключено – крестик вместо звука'],['d','Узелок на память'],['e','Текстовый курсор и стрелка назад'],['f','Набранная буква в скобках'],['g','Клавиша с закладкой']]],
 ['fix','Раздел «Исправление»','',[['a','Клавиатура'],['b','Текстовый курсор и обмен'],['c','Строка и галочка']]],['table','Раздел «Таблица букв»','',[['a','Клавиша с буквой'],['b','Таблица'],['c','Две клавиши']]],
@@ -91,5 +96,5 @@ function hint(th,way,fixed){const c=canvas(236,80),W=230,H=74,cx=40,cy=H/2+3,R=2
   g.fillStyle=th.t.muted;g.font='13px Onest';g.fillText('Исправлено',X,52);if(way==='c'){if(t>f+r+.15)return g.restore();g.globalAlpha=clamp(t/.15)*clamp((f+r+.15-t)/.15)}const q=way==='c'?(t<f?[X,Y,9]:cur):home.map((v,i)=>mix(v,cur[i],go));g.strokeStyle=`rgb(${th.hero})`;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(q[0],q[1]-q[2]);g.lineTo(q[0],q[1]+q[2]);g.stroke();g.restore()}
  if(fixed===undefined)plays.push(()=>{t=still?99:0;wake(dt=>{t+=dt*rate;draw();return t<full})});document.fonts.ready.then(draw);draw();return c}
 for(const th of themes){const g=el('div',{class:'hints'});for(const[way,n]of[['a','А. Серединка вылетает и возвращается'],['b','Б. То же, и лепестки тянутся за ней'],['c','В. Цветок на месте, по слову идёт отдельный курсор']]){const f=el('figure');f.append(hint(th,way),el('div',{},n),hint(th,way,1.04));g.append(f)}document.getElementById('hints').append(skin(el('div',{class:'panel'},g),th))}
-document.getElementById('again').onclick=()=>plays.forEach(p=>p());document.getElementById('slow').onclick=e=>{rate=rate===1?.25:1;e.target.textContent=rate===1?'Медленнее':'Обычная скорость';plays.forEach(p=>p())};document.fonts.ready.then(()=>plays.forEach(p=>p()));
+document.getElementById('open').onclick=()=>blooms.forEach(p=>p());document.getElementById('again').onclick=()=>plays.forEach(p=>p());document.getElementById('slow').onclick=e=>{rate=rate===1?.25:1;e.target.textContent=rate===1?'Медленнее':'Обычная скорость';plays.forEach(p=>p())};document.fonts.ready.then(()=>plays.forEach(p=>p()));
 </script></body></html>
