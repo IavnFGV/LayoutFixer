@@ -7,7 +7,10 @@
 
 Исправляет текст, набранный не в той раскладке: `ghbdtn` становится «привет». Программа для Windows, живёт значком у часов. Раньше называлась LayoutFixer.
 
-![Подсказка: курсор проходит по слову ghbdtn и превращает его в «привет»](docs/images/hint.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hint-dark.png">
+  <img src="docs/images/hint-light.png" alt="Выделенное слово ghbdtn становится словом «привет», рядом подсказка Ириса" width="792">
+</picture>
 
 ## Как пользоваться
 
