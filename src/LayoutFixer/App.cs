@@ -56,6 +56,7 @@ internal sealed class App(bool demo, bool updated) : Application
         Listen();
         tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Of("Ирис: исправляет раскладку", "Pocket Iris: fixes the keyboard layout"));
         tray.MenuAsked += () => menu!.Toggle(tray.Bounds());
+        tray.OpenAsked += () => { menu!.Dismiss(); ShowSettings(); };
         Services.Checked += Fill;
         Fill();
         if (Services.Install.TakeResult(updated) is var (version, problem))
@@ -159,7 +160,12 @@ internal sealed class App(bool demo, bool updated) : Application
     private void Open(PalisadnikWindow window)
     {
         window.Icon = IconPicture.ForWindow((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors));
-        if (window.IsVisible) { window.Activate(); return; }
+        if (window.IsVisible)
+        {
+            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+            window.Activate();
+            return;
+        }
         window.OpenFrom(() => tray?.Bounds() is { } at ? new Rect(at.X, at.Y, at.Width, at.Height) : null);
     }
 
