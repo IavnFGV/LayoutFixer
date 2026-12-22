@@ -4,6 +4,7 @@ using Xunit;
 namespace LayoutFixer.Tests;
 
 /// <summary>How the program corrects the layout today. These tests hold the behaviour while the windows change.</summary>
+[Collection("Folder")]
 public sealed class ConvertTests : IDisposable
 {
     public ConvertTests() => TranslITMap.Reload();

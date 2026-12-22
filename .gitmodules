@@ -1,0 +1,3 @@
+[submodule "palisadnik"]
+	path = palisadnik
+	url = https://github.com/IavnFGV/palisadnik

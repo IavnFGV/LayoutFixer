@@ -4,10 +4,11 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+namespace LayoutFixer;
+
 public static class TranslITMap
 {
-    static readonly string ConfigPath =
-        Path.Combine(AppContext.BaseDirectory, "transliteration.json");
+    static string ConfigPath => AppFolder.Of("transliteration.json");
 
     public static List<string> Layouts { get; set; } = new();
     public static List<string[]> Map { get; set; } = new();
@@ -64,11 +65,8 @@ public static class TranslITMap
         File.WriteAllText(ConfigPath, json);
     }
 
-    public static void ResetToDefault()
-    {
-        LoadDefault();
-        Save();
-    }
+    /// <summary>Save is separate: the page tells the user if the disk did not take it.</summary>
+    public static void ResetToDefaultInMemory() => LoadDefault();
 
     static void LoadDefault()
     {

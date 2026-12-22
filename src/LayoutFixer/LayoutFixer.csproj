@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\VERSION').Trim())</Version>
+    <Product>Ирис</Product>
+    <AssemblyTitle>Ирис</AssemblyTitle>
+    <Company>IavnFGV</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\palisadnik\src\Palisadnik.Wpf\Palisadnik.Wpf.csproj" />
+    <EmbeddedResource Include="Hint\hero.json" LogicalName="hero.json" />
+    <InternalsVisibleTo Include="LayoutFixer.Tests" />
+  </ItemGroup>
+
+</Project>

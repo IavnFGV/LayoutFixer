@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ирис: макет</title>
+<style>
+@font-face{font-family:Onest;src:url(/*FONT*/);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#FBFAF8;color:#171513;font:15px/22px Onest,'Segoe UI',sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+ul{margin:0 0 12px;padding-left:20px;max-width:90ch}h1{font-size:20px;line-height:27px;margin:0 0 4px}h2{font-size:17px;line-height:23px;margin:44px 0 2px}p{margin:0 0 12px;max-width:78ch}
+.note{font-size:13px;line-height:17px;color:var(--muted,#635D57)}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:9px;min-height:36px;padding:0 12px;cursor:pointer}
+button:hover{background:var(--line,#17151322)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent,#6A35C9);outline-offset:1px}
+.bar{position:sticky;top:0;z-index:5;background:#FBFAF8;border-bottom:1px solid #17151322}
+.bar>div{max-width:1240px;margin:0 auto;padding:8px 20px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.speed{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.speed button[aria-pressed=true]{background:#6A35C9;color:#fff}
+label{display:flex;gap:8px;align-items:center;min-height:36px}input{accent-color:#6A35C9}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}
+.panel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}figure{margin:0;text-align:center}figure canvas{margin:0 auto}
+canvas{display:block}.panel>canvas.live,.names canvas{max-width:100%;height:auto!important}.film{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}.film canvas{width:100%!important;height:auto!important}
+.lives{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 8px}.lives figure{position:relative}.lives canvas{margin:-16px auto!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.live{cursor:pointer}
+.menu{width:210px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:6px}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:0 10px}
+.stage{display:grid;grid-template-columns:210px minmax(0,1fr);gap:26px;min-height:200px;align-items:start}
+.win{background:var(--raised);border:1px solid var(--line);border-radius:14px;min-height:190px;padding:10px 14px;visibility:hidden}
+.win header{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}.win header button{margin-left:auto;font-weight:400}
+.over{position:absolute;inset:0;pointer-events:none;z-index:2}
+.names{display:grid;gap:14px}.names>div{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.desk{height:190px;position:relative}.field{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:9px 12px;white-space:nowrap;overflow:hidden}
+.field span{background:var(--sel)}
+.keys{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+table{border-collapse:collapse;font-size:13px;line-height:17px}td,th{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid #17151322;vertical-align:top}.wide{overflow-x:auto}summary{cursor:pointer;margin-top:44px}
+@media(max-width:560px){.stage{grid-template-columns:1fr}.panel{padding:14px}}
+</style></head><body>
+<div class="bar"><div><b>Ирис: макет</b><span class="speed" id="speed">Скорость</span><label><input type="checkbox" id="off"> Анимация Windows выключена</label><span class="speed" id="pairs">Цвет</span></div></div>
+<main>
+<h1>Ирис раскрывается из бутона</h1>
+<p>Слева светлая тема, справа тёмная. Кода программы здесь ещё нет: это макет, слова и тексты в нём выдуманы.</p>
+<h2>Бутон и цветок</h2>
+<p>Наведите мышь: цветок закроется в бутон и раскроется снова. Сначала отгибаются боковые лепестки, за ними расходится купол, в конце лепестки чуть качаются. Стебель стоит, жёлтая серединка видна всегда.</p>
+<label>Раскрыть вручную <input type="range" id="scrub" min="0" max="100" value="100" style="width:240px"></label>
+<div class="two" id="bloom"></div>
+<h2>Как живёт раскрытый цветок</h2>
+<p>В Стенографе знак в шапке меняет движения по очереди, а в меню движение одно. Здесь так же: в режиме «По очереди» под мышью идут бутон, радуга, ветерок и лепесток, новое наведение начинает со следующего. В меню – бутон и радуга.</p><p>Каждое движение отдельно: наведите на любое или покажите все сразу.</p>
+<ul><li><b>Дыхание</b> – лепестки чуть прикрываются и раскрываются снова.<li><b>Курсор мигает</b> – серединка мигает, как курсор в тексте, цветок почти стоит.<li><b>Радуга</b> – по жилкам от серединки к краям бегут цвета: Ирида была богиней радуги.<li><b>Ветерок</b> – цветок покачивается на стебле.<li><b>Лепесток</b> – боковой лепесток отрывается, кружась падает и тает, на его месте вырастает новый.</ul>
+<div class="keys" id="all"></div>
+<div class="two" id="lives"></div>
+<p style="margin:14px 0 0">Включить на всей странице, в том числе в меню:</p><div class="speed" id="modes"></div>
+<h2>Число линий</h2>
+<p>Как у ромашки: чем крупнее цветок, тем больше лучей и тем они тоньше. Рисунок один, между его жилками добавляются новые. Здесь все ступени в одном размере, чтобы сравнить.</p>
+<div class="two" id="steps"></div>
+<h2>Размеры: 16, 24, 48, 96 и 180</h2>
+<p>Каждый размер берёт свою ступень. Самые мелкие, 16 и 24, нарисованы отдельно. В 16 точках стебля нет. На тёмном цвета мелких сделаны ярче: прежние тускнели. Наведите мышь на любой.</p>
+<div class="two" id="sizes"></div>
+<h2>Значок ↔ цветок</h2>
+<p>Под мышью значок собирается в бутон, бутон раскрывается. Мышь ушла – той же дорогой назад, с того же кадра. По щелчку знак летит в шапку окна, по крестику – обратно.</p>
+<div class="two" id="menu"></div>
+<h2>Цветок ↔ название</h2>
+<p>Серединка идёт по строке как курсор, и лучи цветка ложатся за ней буквами. Потом она встаёт на своё место: в «Ирис» это палочка «и», в Iris – точка над i. Обратно – той же дорогой.</p>
+<div id="turn" class="keys"></div>
+<div class="two" id="names"></div>
+<h2>Подсказка рядом с исправленным словом</h2>
+<p>Программа, как и сейчас, исправляет скопированный текст, а вставляете его вы. Подсказка только показывает, что получилось: не берёт мышь и фокус и гаснет через 4 секунды. Нажмите «Исправить» ещё раз на полпути – серединка полетит с того места, где была.</p>
+<div class="keys" id="keys"></div>
+<div class="two" id="hint"></div>
+<details><summary>Таблица движения серединки</summary><div class="wide"><table><tr><th>№<th>Откуда → куда<th>Причина<th>Что видно<th>Время<th>Без анимации</tr>
+<tr><td>TI-1<td>дома → летит<td>текст исправлен<td>Серединка вылетает к началу слова, лепестки закрываются в бутон<td>flight<td>слово сразу исправлено
+<tr><td>TI-2<td>летит → работает<td>долетела<td>Стала курсором, буквы за ней уже исправленные<td>hero-run<td>то же
+<tr><td>TI-3<td>работает → возвращается<td>слово кончилось<td>Летит в бутон, слово остаётся<td>flight<td>то же
+<tr><td>TI-4<td>возвращается → дома<td>долетела<td>Бутон раскрывается, лепестки чуть качаются<td>morph, shake<td>цветок раскрыт
+<tr><td>TI-5<td>в пути → летит<td>новое исправление<td>С текущего места к началу нового слова<td>flight<td>новое слово сразу исправлено</table></div></details>
+</main>
+<script>/*DATA*/</script><script>/*RAYS*/</script>
+<script>
+'use strict';
+const D = DATA, T = n => D.timings[n].seconds, F = D.flowers.iris, PAIR = D.colors.pairs.find(p => p.id === 'iris');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, p) => a + (b - a) * p, smooth = t => (t = clamp(t), t * t * (3 - 2 * t));
+const damped = t => t <= 0 || t >= 1 ? 0 : 6 * (1 - t) ** 2 * Math.sin(5 * Math.PI * t) * Math.PI / 180;
+
+// ---- The drawing. A petal is a surface: a few key veins, any number of veins between them. Points are cubic curves, x is the distance from the middle.
+const PETALS = {
+  dome: { keys: [[[0, 88], [0, 62], [0, 36], [0, 12]], [[7, 87], [13, 64], [15, 40], [9, 16]], [[13, 85], [27, 67], [32, 46], [22, 27]], [[20, 82], [42, 72], [49, 54], [38, 40]]],
+    bud: [[0, .68, 1], [6, .54, .98], [12, .46, .94], [17, .34, .84]] }, // the side of a spindle: its width, from, to
+  fall: { keys: [[[21, 90], [38, 69], [63, 68], [77, 91]], [[25, 97], [44, 79], [68, 82], [80, 109]], [[27, 105], [45, 93], [66, 99], [75, 126]], [[25, 113], [40, 105], [56, 115], [63, 140]], [[20, 120], [31, 117], [43, 128], [48, 149]]],
+    bud: [[18, .14, .72], [17.5, .06, .6], [15, .02, .5], [11, .03, .5], [7, .02, .42]] },
+  front: { keys: [[[0, 144], [0, 152], [0, 161], [0, 170]], [[9, 126], [15, 138], [17, 152], [12, 166]]], bud: [[0, .02, .22], [6, .01, .34]] },
+};
+const STEPS = [{ upTo: 100, dome: 3, fall: 5, front: 1, width: 6, hero: 6, thin: .9 }, { upTo: 150, dome: 5, fall: 8, front: 2, width: 4.3, hero: 5.6, thin: .7 },
+  { upTo: 270, dome: 8, fall: 12, front: 2, width: 3.1, hero: 5, thin: .55 }, { upTo: 1e9, dome: 12, fall: 18, front: 4, width: 2.1, hero: 4.4, thin: .5 }];
+const levelOf = px => STEPS.findIndex(s => px <= s.upTo);
+const cubic = p => t => [0, 1].map(k => (1 - t) ** 3 * p[0][k] + 3 * (1 - t) ** 2 * t * p[1][k] + 3 * (1 - t) * t * t * p[2][k] + t ** 3 * p[3][k]);
+const quad = p => p.length === 2 ? t => [0, 1].map(k => mix(p[0][k], p[1][k], t)) : t => [0, 1].map(k => (1 - t) ** 2 * p[0][k] + 2 * (1 - t) * t * p[1][k] + t * t * p[2][k]);
+const between = (keys, u) => { // a smooth way through the keys, u from 0 to 1
+  const x = u * (keys.length - 1), i = Math.min(keys.length - 2, Math.floor(x)), t = x - i, far = (a, b) => a.map((v, k) => 2 * v - b[k]);
+  const flat = keys.map(k => k.flat()), p1 = flat[i], p2 = flat[i + 1], p0 = flat[i - 1] ?? far(p1, p2), p3 = flat[i + 2] ?? far(p2, p1);
+  return p1.map((v, k) => .5 * (2 * v + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * v + 4 * p2[k] - p3[k]) * t * t + (3 * v - p0[k] - 3 * p2[k] + p3[k]) * t ** 3)); };
+const spindle = ([width, from, to]) => t => { const v = mix(from, to, t); return [width * Math.sin(Math.PI * Math.pow(v, .8)), 173 - 112 * v]; };
+function big(level) {
+  const step = STEPS[level], lines = [];
+  const add = (petal, u, sides) => { const k = between(PETALS[petal].keys, u), f = cubic([0, 2, 4, 6].map(i => k.slice(i, i + 2))), b = spindle(between(PETALS[petal].bud, u));
+    for (const side of sides) { const on = g => t => { const [x, y] = g(t); return [100 + side * x, y]; }; lines.push({ f: on(f), b: on(b), side, front: petal === 'front', fall: petal === 'fall', width: step.width, thin: step.thin }); } };
+  add('dome', 0, [1]); for (let j = 1; j <= step.dome; j++) add('dome', j / step.dome, [-1, 1]);
+  for (let j = 0; j < step.fall; j++) add('fall', j / (step.fall - 1), [-1, 1]);
+  add('front', 0, [1]); for (let j = 1; j <= step.front; j++) add('front', j / step.front, [-1, 1]);
+  lines.push({ f: quad([[100, 107], [100, 132]]), b: quad([[100, 106], [100, 130]]), hero: true, width: step.hero });
+  return { box: F.box, open: [100, 100], shut: [100, 173], lines, stem: { f: quad(F.stem.points), width: Math.max(step.width, 3.4) } };
+}
+function little(icon, open, shut, buds) { // small sizes keep a drawing of their own
+  const lines = [], c = icon.box.center[0];
+  icon.lines.forEach((l, i) => { for (const side of l.mirror ? [1, -1] : [1]) {
+    const on = p => quad(p.map(([x, y]) => [side < 0 ? 2 * c - x : x, y])), end = on(l.points)(1), angle = Math.atan2(end[0] - open[0], open[1] - end[1]);
+    lines.push({ f: on(l.points), b: on(buds[i] ?? l.points), hero: !!l.hero, still: !buds[i], side: Math.sign(angle), fall: !l.hero && Math.abs(angle) > 1.1 && Math.abs(angle) <= 2.5, width: icon.width }); } });
+  return { box: icon.box, open, shut, lines };
+}
+const SMALL = little(F.icons[1], [8, 8], [8, 12.7], [[[8, 5.4], [8, 2]], [[5.9, 7.9], [5.6, 5.6], [6.9, 3.5]], [[6.8, 12.2], [5.6, 11.2], [5.7, 9.4]], null, [[8, 8], [8, 10.5]]]);
+const TINY = little(F.icons[0], [8, 8], [8, 13.4], [[[8, 5.4], [8, 1.6]], [[5.5, 8], [5, 5.6], [6.5, 3.4]], [[6.3, 13.6], [5.2, 12.6], [5.3, 10.6]], [[8, 9], [8, 12.6]]]);
+
+// count: so many rays and the stem; without it every line is cut finely enough to look smooth.
+function drawing(spec, count) {
+  const { box, open, shut } = spec, lines = spec.lines.map(l => ({ ...l, n: count || l.hero ? 1 : 4 }));
+  if (count) { if (count < lines.length) throw Error('too few rays');
+    const own = l => Math.hypot(l.f(1)[0] - l.f(0)[0], l.f(1)[1] - l.f(0)[1]); lines.forEach(l => l.long = own(l));
+    for (let spare = count - lines.length; spare > 0; spare--) lines.filter(l => !l.hero).reduce((a, b) => b.long / b.n > a.long / a.n + 1e-9 ? b : a).n++; }
+  if (spec.stem) lines.push({ ...spec.stem, still: true, n: 1 });
+  // p: 0 is the bud, 1 the open flower; swing moves the side petals up and down.
+  return (p, swing = 0, wave = null) => {
+    const throat = [0, 1].map(k => mix(shut[k], open[k], smooth(p)));
+    return lines.flatMap(l => {
+      const e = l.fall ? smooth(p / .82) : l.front ? smooth((p - .12) / .8) : smooth((p - .2) / .8);
+      const at = t => { const to = l.f(t); if (l.still) return to; const from = l.b(t);
+        const [bx, by, fx, fy] = [from[0] - shut[0], from[1] - shut[1], to[0] - open[0], to[1] - open[1]];
+        const lean = wave?.lean ?? 0;
+        if (l.front || l.hero) return [throat[0] + mix(bx, fx, e) - (l.hero ? 0 : lean * 14 * t), throat[1] + mix(by, fy, e)];
+        const a = mix(Math.atan2(bx, -by), Math.atan2(fx, -fy), e) + (l.fall ? swing * l.side : 0) + lean * t, r = mix(Math.hypot(bx, by), Math.hypot(fx, fy), e);
+        return [throat[0] + r * Math.sin(a), throat[1] - r * Math.cos(a)]; };
+      return Array.from({ length: l.n }, (_, j) => {
+        const [a, on, z] = [j / l.n, (j + .5) / l.n, (j + 1) / l.n].map(t => at(t).map((v, k) => (v - box.center[k]) / box.radius)), x = (a[0] + z[0]) / 2, y = (a[1] + z[1]) / 2, angle = Math.atan2(z[1] - a[1], z[0] - a[0]);
+        return { x, y, angle, half: Math.hypot(z[0] - a[0], z[1] - a[1]) / 2, width: l.width / box.radius * mix(l.thin ?? 1, 1, e), bend: -(on[0] - x) * Math.sin(angle) + (on[1] - y) * Math.cos(angle), hero: l.hero, fall: l.fall, side: l.side, fill: 1 };
+      });
+    });
+  };
+}
+const wholes = STEPS.map((_, i) => drawing(big(i))), whole = px => wholes[levelOf(px)], rays48 = drawing(big(0), 48), NAMED = 144, raysName = drawing(big(1), NAMED), small = drawing(SMALL), tiny = drawing(TINY);
+
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), tone = (a, b, p) => a.map((v, i) => mix(v, b[i], clamp(p)));
+const TURN = 2 * Math.PI;
+// What an open flower does while the mouse stays on it. t counts turns, s is how strongly, from 0 to 1.
+const MODES = [['breath', 'Дыхание'], ['caret', 'Курсор мигает'], ['rainbow', 'Радуга'], ['wind', 'Ветерок'], ['petal', 'Лепесток'], ['calm', 'Стоит'], ['turns', 'По очереди']];
+const TURNS = ['rainbow', 'wind', 'petal'];
+const RAINBOW = ['ink', 'iris', 'berry', 'old', 'sea'].map(id => rgb(D.colors.pairs.find(p => p.id === id).icon.first));
+function living(mode, pose, t, s) {
+  if (s <= 0 || mode === 'calm') return pose(1);
+  const beat = .5 - .5 * Math.cos(TURN * t);
+  if (mode === 'breath') return pose(1 - .3 * s * beat);
+  if (mode === 'wind') return pose(1, 0, { lean: .11 * s * Math.sin(TURN * t) });
+  if (mode === 'petal') { // one side petal lets go, floats down and fades, a new one grows in its place; then the other side
+    const side = Math.floor(t) % 2 ? -1 : 1, age = t % 1, loose = clamp(age / .12), fall = clamp((age - .12) / .5), grow = smooth((age - .3) / .6), w = .1 * Math.sin(TURN * loose) * (age < .12 ? 1 : 0);
+    const turn = side * (w + .9 * fall) + .2 * Math.sin(TURN * fall), px = side * .35, move = (q, a, k, x, y) => { const dx = (q.x - px) * k, dy = (q.y + .02) * k; return { ...q, x: px + dx * Math.cos(a) - dy * Math.sin(a) + x, y: -.02 + dx * Math.sin(a) + dy * Math.cos(a) + y, angle: q.angle + a, half: q.half * k, bend: q.bend * k }; };
+    return pose(1).flatMap(q => { if (!q.fall || q.side !== side) return [q]; const gone = { ...move(q, turn * s, 1, .16 * Math.sin(TURN * fall) * s, (.95 * fall * fall + .1 * fall) * s), alpha: 1 - smooth(fall) };
+      return age < .12 ? [gone] : [gone, { ...move(q, 0, Math.max(.02, mix(1, grow, s)), 0, 0), alpha: mix(1, grow, s) }]; }); }
+  if (mode === 'caret') { const k = 1 - s * .82 * smooth(clamp((.5 - .5 * Math.cos(2 * TURN * t)) * 2.4 - .7)); return pose(1 - .06 * s * beat).map(q => q.hero ? { ...q, half: q.half * k } : q); }
+  return pose(1).map(q => { if (q.hero) return q; const x = (((Math.hypot(q.x, q.y) * .55 - t) % 1) + 1) % 1 * RAINBOW.length, i = Math.floor(x); return { ...q, tint: tone(RAINBOW[i % RAINBOW.length], RAINBOW[(i + 1) % RAINBOW.length], x - i), much: s }; });
+}
+
+// The same as RayPairs.cs: hero to hero, the others the shortest way together.
+function order(home, shape) {
+  const h1 = home.findIndex(r => r.hero), h2 = shape.findIndex(r => r.hero), rows = home.map((_, i) => i).filter(i => i !== h1), cols = shape.map((_, i) => i).filter(i => i !== h2), n = rows.length;
+  if (n !== cols.length) throw Error('ray counts');
+  const cost = (i, k) => (home[rows[i]].x - shape[cols[k]].x) ** 2 + (home[rows[i]].y - shape[cols[k]].y) ** 2;
+  const u = Array(n + 1).fill(0), v = Array(n + 1).fill(0), owner = Array(n + 1).fill(0), way = Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    owner[0] = i; let c = 0; const least = Array(n + 1).fill(Infinity), used = Array(n + 1).fill(false);
+    do { used[c] = true; let row = owner[c], next = 0, d = Infinity;
+      for (let j = 1; j <= n; j++) if (!used[j]) { const q = cost(row - 1, j - 1) - u[row] - v[j]; if (q < least[j]) { least[j] = q; way[j] = c; } if (least[j] < d) { d = least[j]; next = j; } }
+      for (let j = 0; j <= n; j++) if (used[j]) { u[owner[j]] += d; v[j] -= d; } else least[j] -= d;
+      c = next; } while (owner[c]);
+    for (; c; c = way[c]) owner[c] = owner[way[c]];
+  }
+  const out = []; out[h1] = shape[h2]; for (let j = 1; j <= n; j++) out[rows[owner[j] - 1]] = shape[cols[j - 1]]; return out;
+}
+const blend = (a, b, p) => p <= 0 ? a : p >= 1 ? b : { ...rayBlend(a, b, p), fill: mix(a.fill, b.fill, p), hero: b.hero };
+
+// ---- Painting
+let chosen = PAIR; const redraws = [], themes = [false, true].map(dark => ({ dark })), dye = () => themes.forEach(th => Object.assign(th, colorsOf(th.dark)));
+const colorsOf = dark => { const t = D.colors.themes[dark ? 'dark' : 'light'], c = { ...chosen[dark ? 'dark' : 'light'], hero: F.heroColor[dark ? 'dark' : 'light'] }, i = chosen.icon, [from, to] = chosen.startsWith === 'others' ? [c.others, c.accent] : [c.accent, c.others];
+  return { t, c, ink: rgb(t.ink), paper: rgb(t.surface), pair: { a: rgb(from), b: rgb(to), hero: rgb(c.hero) }, icon: dark && chosen === PAIR ? { a: rgb('#7F8FFF'), b: rgb('#B47CFF'), hero: rgb('#FFC02E') } : { a: rgb(i.first), b: rgb(i.second), hero: rgb(dark ? '#FFC02E' : F.heroColor.icon) } }; };
+dye();
+function paint(g, rays, cx, cy, unit, theme, kind = 'pair', reach = 1, dx = 0) {
+  const colors = theme[kind]; g.lineCap = 'round';
+  for (const r of [...rays.filter(r => r.alpha < 1), ...rays.filter(r => !r.hero && !(r.alpha < 1)), ...rays.filter(r => r.hero)]) {
+    const c = Math.cos(r.angle), s = Math.sin(r.angle), own = tone(colors.a, colors.b, ((r.x - dx) / reach + 1) / 2), color = tone(theme.ink, r.hero ? colors.hero : r.tint ? tone(own, r.tint, r.much) : own, r.fill ?? 1);
+    g.strokeStyle = `rgb(${(r.alpha === undefined ? color : tone(theme.paper, color, r.alpha)).map(Math.round)})`; // fading goes to the paper: half-clear pieces would show their joints
+    g.lineWidth = Math.max(mix(1.3, 1, clamp(r.fill ?? 1)), r.width * unit); g.beginPath();
+    g.moveTo(cx + (r.x - c * r.half) * unit, cy + (r.y - s * r.half) * unit);
+    g.quadraticCurveTo(cx + (r.x - 2 * r.bend * s) * unit, cy + (r.y + 2 * r.bend * c) * unit, cx + (r.x + c * r.half) * unit, cy + (r.y + s * r.half) * unit); g.stroke();
+  }
+}
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...kids); return e; };
+function canvas(w, h) { const c = el('canvas', { 'aria-hidden': 'true' }); size(c, w, h); return c; }
+function size(c, w, h) { const k = devicePixelRatio || 1; c.width = Math.round(w * k); c.height = Math.round(h * k); c.style.width = w + 'px'; c.style.height = h + 'px'; c.w = w; c.h = h; c.g = c.getContext('2d'); c.g.setTransform(k, 0, 0, k, 0, 0); }
+const wipe = c => c.g.clearRect(0, 0, c.w, c.h);
+function panels(id, build) { for (const th of themes) {
+  const p = el('div', { class: 'panel' }), skin = () => p.style.cssText = `--surface:${th.t.surface.slice(0, 7)};--raised:${th.t.raised};--ink:${th.t.ink};--muted:${th.t.muted};--line:${th.t.line};--accent:${th.c.accent};--sel:${th.c.accent}44`; skin(); redraws.push(skin);
+  document.getElementById(id).append(p); build(p, th); } }
+
+// ---- Time. Slowing down goes through one clock, a stopped scene asks for no frames.
+let speed = 1, still = matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0; const actors = new Set(); let asked = false;
+const wake = a => { actors.add(a); if (!asked) { asked = true; last = performance.now(); requestAnimationFrame(loop); } };
+function loop(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)) * speed; last = now;
+  for (const a of [...actors]) if (!a(dt)) actors.delete(a);
+  if (actors.size) requestAnimationFrame(loop); else asked = false; }
+
+// A flower under the mouse: shuts into the bud, opens again, the petals settle, then the hero goes round.
+let mode = 'turns';
+function sign(unit, w, h, pose, theme, kind, cy = h / 2, pad = 0, runs = true, own = null) {
+  const c = canvas(w + 2 * pad, h + 2 * pad); let p = 1, state = 'rest', t = 0, s = 0, phase = 0, hover = false, once = false, k = 0; const kind0 = () => own ?? (mode === 'turns' ? TURNS[k] : mode), queue = () => !own && mode === 'turns'; c.className = 'live'; if (pad) c.style.margin = `${-pad}px`;
+  const draw = () => { const e = smooth(s); wipe(c); paint(c.g, state === 'lap' ? living(kind0(), pose, phase, e) : pose(p, state === 'settle' ? damped(t / T('shake')) : 0), w / 2 + pad, cy + pad, unit, theme, kind); };
+  const step = dt => {
+    if (still) { p = 1; s = 0; state = 'rest'; }
+    if (state === 'shut') { p = Math.max(0, p - dt / T('hover')); if (!p) state = 'open'; }
+    else if (state === 'open') { p = Math.min(1, p + dt / T('morph')); if (p === 1) { state = 'settle'; t = 0; } }
+    else if (state === 'settle') { t += dt; if (t >= T('shake')) { state = runs && mode !== 'calm' ? 'lap' : 'rest'; s = phase = 0; } }
+    else if (state === 'lap') { const on = (hover || once && phase < (own ? 2 : 1)) && !(queue() && phase >= 2); s = clamp(s + (on ? dt : -dt) / T('flight')); if (on) phase += dt / T('lap'); if (!on && !s) { if (queue()) k = (k + 1) % TURNS.length; phase = 0; if (!hover || !queue()) state = 'rest'; else if (!k) state = 'shut'; } }
+    draw(); return state !== 'rest'; };
+  c.play = () => { if (!still && state === 'rest') { state = 'shut'; wake(step); } };
+  c.born = () => { if (!still) { p = 0; s = 0; once = true; state = 'open'; draw(); wake(step); } };
+  c.live = () => { if (!still && state === 'rest') { state = 'lap'; s = phase = 0; once = true; wake(step); } };
+  c.set = v => { p = v; s = 0; state = 'rest'; draw(); };
+  c.addEventListener('pointerenter', () => { hover = true; once = false; own || queue() && k ? c.live() : c.play(); once = false; }); c.addEventListener('pointerleave', () => { hover = false; });
+  redraws.push(draw); draw(); return c;
+}
+const seen = (node, run) => { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); run(); } }, { threshold: .4 }); o.observe(node); };
+
+const bigs = [];
+panels('bloom', (p, th) => {
+  const c = sign(122, 370, 400, whole(367), th, 'pair', 196); c.style.margin = '0 auto'; bigs.push(c); p.append(c); seen(c, c.born);
+  const film = el('div', { class: 'film' }); for (const v of [0, .25, .45, .6, .8, 1]) { const f = canvas(84, 92), show = () => { wipe(f); paint(f.g, whole(90)(v), 42, 42, 30, th); }; show(); redraws.push(show); film.append(f); } p.append(film);
+});
+panels('sizes', (p, th) => {
+  const row = el('div', { class: 'row' });
+  for (const s of [16, 24, 48, 96, 180]) row.append(el('figure', { class: 'note' }, s > 40 ? sign(s / 2.45, s, s, whole(s), th, 'pair', s * .5, s * .25) : sign(s / 2, s, s, s === 16 ? tiny : small, th, 'icon', s / 2, 0, false), String(s)));
+  p.append(row);
+});
+const kinds = [];
+panels('lives', (p, th) => { const row = el('div', { class: 'lives' });
+  for (const [id, name] of MODES.slice(0, 5)) { const c = sign(50, 140, 142, wholes[1], th, 'pair', 71, 16, true, id); kinds.push(c); row.append(el('figure', { class: 'note' }, c, name)); } p.append(row); });
+panels('steps', (p, th) => { const row = el('div', { class: 'steps' });
+  STEPS.forEach((s, i) => row.append(el('figure', { class: 'note' }, sign(44, 118, 122, wholes[i], th, 'pair', 60, 14), `${big(i).lines.length} ${i === 2 ? 'линий' : i < 2 && i ? 'линии' : 'линия'}`))); p.append(row); });
+
+// ---- An icon gathers into the bud, the bud opens; the way back is the same.
+const FOLD = T('fold') / (T('fold') + T('morph')), bud48 = rays48(0), icons = {};
+const iconShape = id => icons[id] ??= order(bud48, iconRays(D.icons, D.icons.icons.find(i => i.id === id)).map(r => ({ ...r, fill: 0 })));
+const iconFrame = (id, p) => p >= FOLD ? rays48((p - FOLD) / (1 - FOLD)) : iconShape(id).map((r, i) => blend(r, bud48[i], smooth(p / FOLD)));
+const menuMode = () => mode === 'turns' ? 'rainbow' : mode;
+function menuIcon(id, theme, host, px = 26) {
+  const pad = 14, c = canvas(px + pad, px + pad); let p = 0, to = 0, s = 0, phase = 0;
+  c.style.margin = '-7px';
+  const draw = () => { wipe(c); if (!c.away) paint(c.g, p === 1 && s ? living(menuMode(), rays48, phase, smooth(s)) : iconFrame(id, p), (px + pad) / 2, (px + pad) / 2, px / 2.32, theme); };
+  const step = dt => { if (still) p = s = 0; else { const on = mode !== 'calm' && to && p === 1 && !c.away; s = clamp(s + (on ? dt : -dt) / T('flight')); if (on) phase += dt / T('lap'); else if (!s) phase = 0; } if (!still && (to || !s)) p = to ? Math.min(1, p + dt / (T('fold') + T('morph'))) : Math.max(0, p - dt / T('hover')); draw(); return !still && (p !== to || s > 0 || mode !== 'calm' && to && !c.away); };
+  c.hover = v => { to = v ? 1 : 0; wake(step); }; c.draw = draw; c.at = () => p; c.jump = v => { p = v; draw(); };
+  host.addEventListener('pointerenter', () => c.hover(1)); host.addEventListener('pointerleave', () => c.hover(0));
+  host.addEventListener('focus', () => host.matches(':focus-visible') && c.hover(1)); host.addEventListener('blur', () => c.hover(0));
+  redraws.push(draw); draw(); return c;
+}
+panels('menu', (p, th) => {
+  const over = canvas(10, 10); over.classList.add('over'); const head = el('span'), title = el('span'), shut = el('button', { 'aria-label': 'Закрыть' }, '✕');
+  const win = el('div', { class: 'win' }, el('header', {}, head, title, shut), el('p', { class: 'note', style: 'margin-top:14px' }, 'Наведите мышь на знак в шапке.')), menu = el('div', { class: 'menu' });
+  let from = null, id = null, sign = null, fly = 0, dir = 0, start = 0;
+  const middle = c => { const a = c.getBoundingClientRect(), b = p.getBoundingClientRect(); return [a.x - b.x + a.width / 2 - p.clientLeft, a.y - b.y + a.height / 2 - p.clientTop]; };
+  const land = () => { if (dir > 0) { sign.away = false; win.style.visibility = 'visible'; win.animate(still ? [] : [{ opacity: .0, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: T('appear') * 1000 / speed, easing: 'ease-out' }); sign.jump(still ? 0 : 1); sign.hover(0); }
+    else { from.away = false; from.jump(still ? 0 : 1); from.hover(0); } from.draw(); dir = 0; };
+  const step = dt => { fly = still ? 1 : Math.min(1, fly + dt / T('flight')); wipe(over); if (fly === 1) { land(); return false; }
+    const [a, b] = dir > 0 ? [middle(from), middle(sign)] : [middle(sign), middle(from)], e = smooth(fly), up = Math.sin(Math.PI * e) * 34;
+    paint(over.g, iconFrame(id, mix(start, 1, e)), mix(a[0], b[0], e), mix(a[1], b[1], e) - up, 26 / 2.32, th); return true; };
+  const go = d => { size(over, p.clientWidth, p.clientHeight); dir = d; fly = 0; wake(step); };
+  for (const i of ['settings', 'update', 'write', 'about']) {
+    const name = D.icons.icons.find(x => x.id === i).name, b = el('button', { type: 'button' }), c = menuIcon(i, th, b); b.append(c, name); menu.append(b);
+    b.addEventListener('click', () => { if (dir) return; if (from) { from.away = false; from.draw(); } win.style.visibility = 'hidden'; from = c; id = i; start = c.at(); title.textContent = name;
+      const place = el('span', { class: 'live', style: 'display:block' }); sign = menuIcon(i, th, place); place.append(sign); head.replaceChildren(place); sign.away = c.away = true; sign.draw(); c.draw(); go(1); });
+  }
+  shut.addEventListener('click', () => { if (dir) return; win.style.visibility = 'hidden'; start = sign.at(); sign.away = true; from.away = true; go(-1); });
+  p.append(el('div', { class: 'stage' }, menu, win), over);
+});
+
+// ---- The name. The hero runs along the line as a text cursor, the rays lie down behind it.
+const nameViews = [];
+panels('names', (p, th) => {
+  const list = el('div', { class: 'names' }); p.append(list);
+  for (const [text, hero] of [[F.name, F.nameHero], [F.english, F.englishHero]]) {
+    const word = letterWord(D.letters, text, hero), unit = 42, half = word.length / 2, w = Math.ceil(word.length * unit + 40), c = canvas(w, 150), home = raysName(1);
+    const target = order(home, wordRays(word, NAMED + 1).map(r => ({ ...r, fill: 1 }))), full = wordRays(word).map(r => ({ ...r, fill: 1 })), h = home.findIndex(r => r.hero);
+    const cursor = x => ({ ...home[h], x, y: 0, angle: Math.PI / 2, half: 1.02, bend: 0 }), left = -half - .1, right = half + .1; let q = 0, to = 0;
+    const frame = q => { if (q <= 0) return home; if (q >= 1) return full;
+      const run = clamp((q - .18) / .62), x = mix(left, right, smooth(run));
+      return home.map((r, i) => { if (i === h) return q < .18 ? blend(r, cursor(left), smooth(q / .18)) : q < .8 ? cursor(x) : blend(cursor(right), target[i], smooth((q - .8) / .2));
+        // a ray leaves early enough to lie down just as the cursor has passed its place
+        const f = clamp((target[i].x - left) / (right - left)); return blend(r, target[i], smooth((q - .04 - .5 * f) / .3)); }); };
+    const draw = () => { wipe(c); const rays = frame(q), reach = clamp(Math.max(...rays.map(r => Math.abs(r.x))), 1, Math.max(1, half)); paint(c.g, rays, w / 2, 62, unit, th, 'pair', reach); };
+    const step = dt => { q = still ? to : to ? Math.min(1, q + dt / T('hero-run')) : Math.max(0, q - dt / T('hero-run')); draw(); return q !== to; };
+    c.turn = v => { to = v; wake(step); }; nameViews.push(c); c.setAttribute('role', 'img'); c.removeAttribute('aria-hidden'); c.setAttribute('aria-label', text); list.append(el('div', {}, c)); redraws.push(draw); draw();
+  }
+});
+let named = 0; const turnName = el('button', { type: 'button' }, 'Сложить название');
+const flip = () => { named = 1 - named; nameViews.forEach(v => v.turn(named)); turnName.textContent = named ? 'Свернуть в цветок' : 'Сложить название'; };
+turnName.addEventListener('click', flip); document.getElementById('turn').append(turnName); seen(document.getElementById('names'), () => named || flip());
+
+// ---- The scene: a hint near the corrected text.
+const WORDS = [['ghbdtn', 'привет'], ['руддщ', 'hello'], ['yt pf,elm regbnm vjkjrj', 'не забудь купить молоко']], hints = []; let word = 0;
+panels('hint', (p, th) => {
+  const mark = el('span'), field = el('div', { class: 'field' }, mark), c = canvas(10, 10); c.style.cssText += 'position:absolute;left:12px;top:70px;pointer-events:none';
+  p.append(el('div', { class: 'desk' }, el('div', { class: 'note', style: 'margin-bottom:6px' }, 'Чужая программа'), field, c));
+  const font = "15px Onest,'Segoe UI',sans-serif", note = "13px Onest,'Segoe UI',sans-serif", FL = 40, H = 62;
+  let old = '', next = '', state = 'gone', t = 0, petals = 1, swing = 1, frac = 1, hero = null, origin = null, alpha = 0;
+  const g = () => c.g, wide = s => { g().font = font; return g().measureText(s).width; };
+  const home = () => { const r = small(petals).find(r => r.hero); return { x: 26 + r.x * 15, y: H / 2 + r.y * 15, half: r.half * 15, w: r.width * 15 }; };
+  const X = 54, Y = 22, lerp = (a, b, e) => ({ x: mix(a.x, b.x, e), y: mix(a.y, b.y, e), half: mix(a.half, b.half, e), w: mix(a.w, b.w, e) });
+  const cursorAt = f => { const k = Math.min(next.length, Math.floor(f * next.length)), part = f * next.length - k; return { x: X + wide(next.slice(0, k)) + part * wide(next[k] ?? ''), y: Y, half: 9, w: 2 }; };
+  const draw = () => { wipe(c); if (state === 'gone') return; const G = g(), width = c.w - 2; G.globalAlpha = alpha;
+    G.fillStyle = th.t.raised; G.strokeStyle = th.t.line; G.lineWidth = 1; G.beginPath(); G.roundRect(1, 1, width - 1, H - 2, 9); G.fill(); G.stroke();
+    paint(G, small(petals, damped(swing)).filter(r => !r.hero), 26, H / 2, 15, th);
+    G.font = font; G.textBaseline = 'middle'; G.fillStyle = th.t.ink;
+    const k = Math.min(next.length, Math.floor(frac * next.length)), cut = cursorAt(frac).x, x = X + wide(next.slice(0, k));
+    const clip = (a, b, s, at) => { G.save(); G.beginPath(); G.rect(a, 0, Math.max(0, b - a), H); G.clip(); G.fillText(s, at, Y); G.restore(); };
+    clip(0, cut, next, X); clip(cut, c.w, old.slice(k), x);
+    G.font = note; G.fillStyle = th.t.muted; G.fillText('Ctrl+V – вставить', X, 43);
+    G.strokeStyle = th.c.hero; G.lineCap = 'round'; G.lineWidth = hero.w; G.beginPath(); G.moveTo(hero.x, hero.y - hero.half); G.lineTo(hero.x, hero.y + hero.half); G.stroke(); G.globalAlpha = 1; };
+  const step = dt => { t += dt;
+    if (still && !['ждёт', 'гаснет', 'gone'].includes(state)) { state = 'ждёт'; petals = frac = swing = 1; t = 0; }
+    if (state === 'летит') { petals = Math.max(0, petals - dt / T('flight')); hero = lerp(origin, cursorAt(0), smooth(t / T('flight'))); if (t >= T('flight')) { state = 'работает'; t = 0; } }
+    else if (state === 'работает') { petals = Math.max(0, petals - dt / T('flight')); frac = smooth(t / T('hero-run')); hero = cursorAt(frac); if (t >= T('hero-run')) { state = 'возвращается'; t = 0; frac = 1; origin = hero; } }
+    else if (state === 'возвращается') { hero = lerp(origin, home(), smooth(t / T('flight'))); if (t >= T('flight')) { state = 'раскрывается'; t = 0; } }
+    else if (state === 'раскрывается') { petals = Math.min(1, t / T('morph')); hero = home(); swing = clamp((t - T('morph')) / T('shake')); if (swing === 1) { state = 'ждёт'; t = 0; } }
+    else if (state === 'ждёт') { hero = home(); if (life() >= 4) { state = 'гаснет'; t = 0; } }
+    else if (state === 'гаснет') { alpha = still ? 0 : 1 - clamp(t / T('lap-fade')); if (!alpha) state = 'gone'; }
+    age += dt; draw(); return state !== 'gone'; };
+  let age = 0; const life = () => age;
+  hints.push({ fix() { [old, next] = WORDS[word]; mark.textContent = old; const moving = state !== 'gone' && state !== 'гаснет'; if (!moving) petals = 1;
+      const from = moving ? hero : home(), w = Math.ceil(X + Math.max(wide(old), wide(next), wide('Ctrl+V – вставить')) + 16); size(c, Math.min(w, p.clientWidth - 54), H + 2); origin = from; hero = from; frac = 0; alpha = 1; swing = 1; age = 0; t = 0; state = 'летит'; wake(step); },
+    show() { mark.textContent = WORDS[word][0]; }, paste() { if (next && next === WORDS[word][1]) mark.textContent = next; }, close() { if (state !== 'gone') { state = 'гаснет'; t = 0; wake(step); } } });
+  mark.textContent = WORDS[0][0]; redraws.push(() => state !== 'gone' && draw());
+});
+const keys = document.getElementById('keys'), fixAll = () => hints.forEach(h => h.fix());
+WORDS.forEach(([a], i) => keys.append(el('button', { type: 'button', onclick() { word = i; fixAll(); } }, 'Исправить ' + (i === 2 ? 'фразу' : a))));
+keys.append(el('button', { type: 'button', onclick() { hints.forEach(h => h.paste()); } }, 'Ctrl+V'), el('button', { type: 'button', onclick() { hints.forEach(h => h.close()); } }, 'Esc'));
+seen(document.getElementById('hint'), fixAll);
+
+// ---- Controls
+const speeds = document.getElementById('speed'), choose = v => { speed = v; for (const b of speeds.querySelectorAll('button')) b.setAttribute('aria-pressed', b.value == v); };
+for (const [v, s] of [[1, 'обычная'], [.5, '1/2'], [.25, '1/4'], [.1, '1/10']]) speeds.append(el('button', { type: 'button', value: v, onclick: () => choose(v) }, s)); choose(1);
+const pairs = document.getElementById('pairs'), wear = id => { chosen = D.colors.pairs.find(p => p.id === id); dye(); redraws.forEach(f => f()); for (const b of pairs.querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === id); };
+for (const q of [PAIR, ...D.colors.pairs.filter(p => p !== PAIR)]) pairs.append(el('button', { type: 'button', value: q.id, onclick: () => wear(q.id) }, q.name)); wear('iris');
+const modes = document.getElementById('modes'), live = id => { mode = id; for (const b of modes.querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === id); };
+for (const [id, name] of MODES) modes.append(el('button', { type: 'button', value: id, onclick: () => live(id) }, name)); live('turns');
+const together = () => kinds.forEach(k => k.live()); document.getElementById('all').append(el('button', { type: 'button', onclick: together }, 'Показать все сразу')); seen(document.getElementById('lives'), together);
+const off = document.getElementById('off'); off.checked = still; off.addEventListener('change', () => still = off.checked);
+document.getElementById('scrub').addEventListener('input', e => bigs.forEach(b => b.set(e.target.value / 100)));
+</script></body></html>
