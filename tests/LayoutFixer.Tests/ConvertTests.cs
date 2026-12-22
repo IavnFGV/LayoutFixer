@@ -1,9 +1,10 @@
 using System;
+using System.Linq;
 using Xunit;
 
 namespace LayoutFixer.Tests;
 
-/// <summary>How the program corrects the layout today. These tests hold the behaviour while the windows change.</summary>
+/// <summary>How the program corrects the layout.</summary>
 [Collection("Folder")]
 public sealed class ConvertTests : IDisposable
 {
@@ -56,16 +57,37 @@ public sealed class ConvertTests : IDisposable
     }
 
     [Theory]
-    // Map only stores lowercase keys, so uppercase letters pass through unchanged.
-    [InlineData("Ghbdtn", "Gривет", "ru")]
-    [InlineData("Привет", "Пhbdtn", "en")]
     [InlineData("ghbdtn 123\r\nghbdtn", "привет 123\r\nпривет", "ru")]
     // Zero votes on all columns ties at 0, so column 0 ("ru") wins as source and reports "en".
     [InlineData("123 \r\n", "123 \r\n", "en")]
-    public void UppercaseDigitsSpacesAndNewlinesStayInPlace(string input, string expected, string expectedTo)
+    public void DigitsSpacesAndNewlinesStayInPlace(string input, string expected, string expectedTo)
     {
         Assert.Equal(expected, TranslITMap.Convert(input, out var to));
         Assert.Equal(expectedTo, to);
+    }
+
+    [Theory]
+    [InlineData("Ghbdtn", "Привет", "ru")]
+    [InlineData("Привет", "Ghbdtn", "en")]
+    [InlineData("GHBDTN", "ПРИВЕТ", "ru")]
+    // With Shift these keys are signs in English and letters in Russian.
+    [InlineData(">kz b <jhz", "Юля и Боря", "ru")]
+    [InlineData("Юля и Боря", ">kz b <jhz", "en")]
+    [InlineData("{kt, :erb \"nj ~krf J}tpl", "Хлеб Жуки Это Ёлка ОЪезд", "ru")]
+    public void CapitalLettersAreConvertedToo(string input, string expected, string expectedTo)
+    {
+        Assert.Equal(expected, TranslITMap.Convert(input, out var to));
+        Assert.Equal(expectedTo, to);
+    }
+
+    [Fact]
+    public void QuotesOfUkrainianTextStay()
+    {
+        TranslITMap.TargetLayout = "en";
+        TranslITMap.Layouts = ["uk", "en"];
+        TranslITMap.Map = [.. TranslITMap.Map.Select(row => new[] { row[2], row[1] })];
+        Assert.Equal("\"Ghbdsn\"", TranslITMap.Convert("\"Привіт\"", out _));
+        TranslITMap.ResetToDefaultInMemory();
     }
 
     [Theory]

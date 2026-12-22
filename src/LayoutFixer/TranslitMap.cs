@@ -134,6 +134,7 @@ public static class TranslITMap
         foreach (char c in text)
         {
             bool found = false;
+            char small = char.ToLowerInvariant(c);
 
             for (int col = 0; col < n && !found; col++)
             {
@@ -141,7 +142,7 @@ public static class TranslITMap
                 {
                     if (col < row.Length
                         && row[col].Length == 1
-                        && row[col][0] == c)
+                        && (row[col][0] == c || row[col][0] == small))
                     {
                         votes[col]++;
                         found = true;
@@ -196,6 +197,13 @@ public static class TranslITMap
             }
         }
 
+        // The table has small letters only. What the user wrote in it goes first.
+        foreach (var (from, to) in lookup.ToArray())
+        {
+            if (char.IsLetter(from) || char.IsLetter(to))
+                lookup.TryAdd(WithShift(from), WithShift(to));
+        }
+
         var result = new char[text.Length];
 
         for (int i = 0; i < text.Length; i++)
@@ -207,6 +215,13 @@ public static class TranslITMap
         }
 
         return new string(result);
+    }
+
+    /// <summary>The same key with Shift. Signs are as on the English keyboard, there they stand for letters.</summary>
+    static char WithShift(char c)
+    {
+        int sign = "`[];',.".IndexOf(c);
+        return sign < 0 ? char.ToUpperInvariant(c) : "~{}:\"<>"[sign];
     }
 }
 
