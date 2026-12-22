@@ -6,7 +6,7 @@ namespace LayoutFixer;
 internal static class AppFolder
 {
     internal static string Path { get; set; } = System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LayoutFixer");
+        Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? System.IO.Path.GetTempPath(), "LayoutFixer"); // The test of the installer gives its own folder.
 
     internal static string Of(string name) => System.IO.Path.Combine(Path, name);
 
