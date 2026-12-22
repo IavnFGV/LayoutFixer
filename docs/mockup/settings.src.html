@@ -21,7 +21,7 @@ figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}figure canva
 .hints{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 </style></head><body><main>
 <h1>Ирис: варианты значков и подсказки</h1>
-<p>Выберите А, Б или В: выбранное сразу встаёт в окно и меню ниже. Под мышью значок собирается в ирис. Программа ещё не изменена.</p>
+<p>Нажмите на вариант: выбранное сразу встаёт в окно и меню ниже. Под мышью значок собирается в ирис. Программа ещё не изменена.</p>
 <div id="choices"></div>
 <h2>Подсказка</h2><p>Во всех трёх вариантах ирис остаётся цветком и не складывается в бутон. <button id="again" style="background:#6A35C9;color:#fff">Показать ещё раз</button> <button id="slow">Медленнее</button></p><div class="two" id="hints"></div>
 <h2>Как это будет в окне</h2><p>Разделы нажимаются. «Набранное» и «Вид» теперь отдельные разделы, как в Стенографе. Значок «Вид» взят оттуда, остальные общие из Палисадника.</p><div class="two" id="windows"></div>
@@ -71,10 +71,10 @@ for(const th of themes){const box=el('div',{class:'row'});for(const start of[fal
   function fill(){state.innerHTML=on?'Наберите или выделите текст и нажмите Ctrl+Alt+F8<small>Помню набранное: до 200 знаков</small>':'Выделите текст и нажмите Ctrl+Alt+F8';word.textContent=on?'Не запоминать набранное':'Запоминать набранное…';pic.show(on?'deaf':'listen')}fill();
   const line=(id,name)=>{const b=el('button');b.append(icon(id,26,th,b),name);return b};box.append(el('div',{class:'menu'},el('div',{class:'name'},flower(26,th),'Ирис'),state,line('rename','Исправить вручную'),ear,line('settings','Настройки'),el('hr'),el('button',{},'Выйти')))}
  document.getElementById('menus').append(skin(el('div',{class:'panel'},box),th))}
-const GROUPS=[['listen','Ухо: «Запоминать набранное»','Слева слушает, справа «не запоминать».',[['a','Ухо и щелчки, выключено – перечёркнуто'],['b','Ухо и клавиша, выключено – перечёркнуто'],['c','Ухо и волны, выключено – крестик вместо звука']]],
+const GROUPS=[['listen','«Запоминать набранное»: ухо и другие идеи','Слева «запоминать», справа «не запоминать».',[['a','Ухо и щелчки, выключено – перечёркнуто'],['b','Ухо и клавиша, выключено – перечёркнуто'],['c','Ухо и волны, выключено – крестик вместо звука'],['d','Узелок на память'],['e','Текстовый курсор и стрелка назад'],['f','Набранная буква в скобках'],['g','Клавиша с закладкой']]],
 ['fix','Раздел «Исправление»','',[['a','Клавиатура'],['b','Текстовый курсор и обмен'],['c','Строка и галочка']]],['table','Раздел «Таблица букв»','',[['a','Клавиша с буквой'],['b','Таблица'],['c','Две клавиши']]],
 ['select','Значок у выбранного раздела','',[['a','Становится ирисом, как в Стенографе'],['b','Остаётся собой, ирис только под мышью']]]];
-for(const[key,title,note,list]of GROUPS){const cards=el('div',{class:'cards'}),buttons=[];for(const[v,name]of list){const b=el('button',{class:'card',onclick:()=>{chosen[key]=v;mark();live.forEach(c=>c.refresh())}}),two=el('div');b.append(`${'АБВ'['abc'.indexOf(v)]}. ${name}`,two);
+for(const[key,title,note,list]of GROUPS){const cards=el('div',{class:'cards'}),buttons=[];for(const[v,name]of list){const b=el('button',{class:'card',onclick:()=>{chosen[key]=v;mark();live.forEach(c=>c.refresh())}}),two=el('div');b.append(`${'АБВГДЕЖ'['abcdefg'.indexOf(v)]}. ${name}`,two);
  for(const th of themes){const p=skin(el('div',{class:'panel'}),th);if(key==='select'){const line=el('span',{style:'display:flex;gap:8px;align-items:center;font-weight:600;padding:6px 10px;border-radius:9px;background:var(--line)'});line.append(v==='a'?flower(22,th):icon('listen',22,th),'Набранное');p.append(line)}
   else for(const id of key==='listen'?['listen','deaf']:[key])for(const s of[22,64])p.append(icon(id+'-'+v,s,th,b));two.append(p)}
  buttons.push([v,b]);cards.append(b)}
