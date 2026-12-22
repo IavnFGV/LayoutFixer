@@ -102,7 +102,7 @@ internal sealed class MainWindow : PalisadnikWindow
         var settings = app.Settings;
         var panel = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         Head(Speech.Of("Сочетание клавиш", "Key combination"));
-        Note(Speech.Of("Скопируйте текст, нажмите сочетание и вставьте исправленное: Ctrl+V.", "Copy a text, press the combination and paste the corrected text with Ctrl+V."));
+        Note(Speech.Of("Выделите текст и нажмите сочетание. Скопированный текст тоже исправится, если вы согласитесь.", "Select a text and press the combination. A copied text is corrected too, if you agree."));
         var keys = new HotkeyBox(app);
         panel.Children.Add(keys);
         var taken = Bar(Speech.Of("Это сочетание занято другой программой. Возможно, ещё работает прежний LayoutFixer: закройте его или выберите другое сочетание.", "Another program has this combination. Maybe the old LayoutFixer still runs: close it or choose another combination."));
