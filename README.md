@@ -1,93 +1,87 @@
-# LayoutFixer
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/name-dark.png">
+    <img src="docs/images/name-light.png" alt="Ирис" height="112">
+  </picture>
+</h1>
 
-LayoutFixer is a small Windows tray app that fixes text typed in the wrong keyboard layout.
+Исправляет текст, набранный не в той раскладке: `ghbdtn` становится «привет». Программа для Windows, живёт значком у часов. Раньше называлась LayoutFixer.
 
-It is designed for everyday cases like typing a word in the wrong language, quickly converting selected text, and using custom transliteration rules without leaving your current app.
+![Подсказка: курсор проходит по слову ghbdtn и превращает его в «привет»](docs/images/hint.png)
 
-## Features
+## Как пользоваться
 
-- Fixes mistyped text entered with the wrong keyboard layout
-- Runs in the system tray
-- Supports hotkeys for quick conversion
-- Includes a transliterator window
-- Supports custom transliteration mappings
-- Can start automatically with Windows through the current user's `Run` registry key
+Нажмите `Ctrl+Alt+F8`. Ирис исправит текст и переключит раскладку, а подсказка рядом покажет, что получилось. Что именно он исправит:
 
-## Requirements
+1. **Выделенный текст** – прямо на месте, буфер обмена не меняется.
+2. **Последнее набранное**, если ничего не выделено: всё после последнего переключения раскладки. Второе нажатие возвращает как было. Для этого Ирис должен помнить, что вы набираете, поэтому сначала он спросит согласия: меню у часов → «Запоминать набранное…».
+3. **Текст в буфере обмена**, если нет ни того ни другого. Ирис сначала спросит: `Enter` – исправить, `Esc` – не трогать. Потом вставьте исправленное: `Ctrl+V`.
 
-- Windows
-- PowerShell 5.1+
-- .NET 8 Desktop Runtime x64 for running the published app
-- .NET 8 SDK only for building from source; users running the release do not need the SDK
+Заглавные буквы и знаки препинания тоже исправляются: `Ghbdtn? rfr ltkf&` становится «Привет, как дела?». Знаки внутри чисел остаются: 3,14 и 10:30.
 
-Each GitHub Release contains `LayoutFixer.exe` and `install-dotnet.ps1`. If the .NET 8 Desktop Runtime is missing, place the script next to the executable and run it. The script uses the official WinGet package when available and otherwise opens the official Microsoft download page. Install the Windows x64 **Desktop Runtime**, not the full SDK.
+Где на месте не получится:
+- Не все программы сообщают, что в них выделено. В терминале выделенное не заменить, там помогает второй способ.
+- В программах, запущенных от имени администратора, Ирис может не суметь напечатать текст.
+- Если программа сама дописывает текст, например закрывает скобки, второй способ может стереть не столько знаков, сколько нужно.
 
-## Run
+В меню значка есть окно **«Исправить вручную»**: слева пишете, справа сразу исправленный текст.
 
-Build, enable per-user autostart, remove any legacy scheduled task, and launch:
+![Окно «Исправить вручную»](docs/images/text.png)
+
+## Установка
+
+Скачайте `PocketIris-…-win-x64-setup.exe` со страницы [Releases](https://github.com/IavnFGV/LayoutFixer/releases) и запустите. Нужна Windows 10 или 11 (x64). Права администратора не нужны, .NET уже внутри.
+
+Если стоит LayoutFixer 0.6, закройте его: сочетание клавиш может быть только у одной программы. Когда прежняя программа запускалась вместе с Windows, Ирис сам заберёт её сочетание, таблицу букв и автозапуск. Иначе положите её файлы `settings.json` и `transliteration.json` в `%LOCALAPPDATA%\LayoutFixer` до первого запуска.
+
+## Настройки
+
+![Настройки](docs/images/settings.png)
+
+Можно сменить сочетание клавиш, цвета, светлый или тёмный вид и язык (русский, английский), выключить подсказку или анимацию, запускать Ирис вместе с Windows. Там же включается память набранного и её предел: от 50 до 500 знаков.
+
+В **таблице букв** в одной строке стоят буквы одной клавиши в разных раскладках. По ней Ирис исправляет текст. Сразу есть русская, английская и украинская; можно исправить буквы или добавить свою раскладку. Переключать Windows Ирис умеет на раскладки `ru`, `en` и `uk`; для остальных он исправит текст и включит следующую раскладку.
+
+![Таблица букв](docs/images/table.png)
+
+Настройки и таблица лежат в `%LOCALAPPDATA%\LayoutFixer`. При обновлении и удалении программы они остаются.
+
+## Обновления, отзывы и ваши тексты
+
+- **Обновление:** в окне программы видно установленную версию, новую и что в ней изменилось; там же кнопка обновления. У GitHub программа спрашивает только список версий.
+- **Написать разработчику:** сообщение уходит только по кнопке, и перед отправкой видно всё его содержимое. Если отправить нельзя, архив сохраняется на диск.
+- **Набранное** Ирис помнит, только если вы согласились: последние знаки, в памяти, до `Enter`, щелчка мышью, стрелок или смены окна. Набранный пароль тоже побудет в памяти до этого момента. По умолчанию выключено.
+- **Тексты** не сохраняются и никуда не отправляются. В журнале только время, длина текста и раскладка. LayoutFixer 0.6 писал сами тексты в `layoutfixer.log` в папке пользователя; удалить этот файл можно в настройках.
+
+## Почему Ирис
+
+В греческих мифах Ирида – богиня радуги и вестница богов, она переносила слова между небом и землёй. По-гречески *iris* – и радуга, и цветок. Программа тоже переносит слова между двумя мирами, только это раскладки: `ghbdtn` становится «привет». Её герой – жёлтая серединка цветка: она превращается в текстовый курсор, проходит по слову и исправляет его.
+
+Ирис растёт в [Палисаднике](https://github.com/IavnFGV/palisadnik). Так моя бабушка называла садик за заборчиком, где росли и цветы, и огурцы. Здесь так же: маленькие программы, которые я вырастил для себя.
+
+## In English
+
+**Pocket Iris** fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. Select the text and press `Ctrl+Alt+F8`: it is corrected in place. If you agree that the program remembers your last keys (only in memory, off by default), it also corrects what you have just typed without selecting. Text in the clipboard is corrected only after a yes. Download the installer from [Releases](https://github.com/IavnFGV/LayoutFixer/releases); no administrator rights and no separate .NET are needed. The program speaks English and Russian. It was called LayoutFixer before.
+
+## Разработка
+
+Нужен .NET SDK 8. Общий вид, движение, обновления и отзывы берутся из Палисадника, он подключён как submodule.
 
 ```powershell
-.\install.ps1
+git clone --recurse-submodules https://github.com/IavnFGV/LayoutFixer
+dotnet test tests/LayoutFixer.Tests
+dotnet run --project src/LayoutFixer -- --demo          # свои настройки, без сочетания клавиш
+dotnet run --project src/LayoutFixer -- --shot снимки   # снимки окон для README
+./package.ps1 -Fast                                     # пробный установщик в dist
 ```
-
-Start an existing published build:
-
-```powershell
-.\start.ps1
-```
-
-Stop the app:
-
-```powershell
-.\stop.ps1
-```
-
-Remove per-user autostart, clean up any legacy scheduled task, and optionally remove build output:
-
-```powershell
-.\uninstall.ps1
-```
-
-If PowerShell blocks local scripts, unblock them once:
-
-```powershell
-Get-ChildItem .\*.ps1 | Unblock-File
-```
-
-## Build Manually
-
-```powershell
-dotnet publish -c Release -p:PublishSingleFile=true -p:DebugType=none -r win-x64 --self-contained false -o .\publish_single
-```
-
-## Configuration
-
-- `settings.json` stores app settings
-- `transliteration.json` stores transliteration layouts and mappings
-
-Published builds use files from the `publish_single` folder.
-
-## Start with Windows
-
-Use the checkable **Start with Windows** item in the tray menu (or Settings). LayoutFixer stores the quoted, full path to the current executable in:
 
 ```text
-HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+src/LayoutFixer/              исправление, память набранного, значок у часов
+src/LayoutFixer/Hint/         подсказка и её движение
+src/LayoutFixer/Screens/      окна
+src/LayoutFixer/Windows32/    буфер обмена, раскладка, клавиши, место выделенного текста
+tests/                        проверки
+installer/                    установщик (Inno Setup), обновление и его проверка
 ```
 
-The value name is `LayoutFixer`. This per-user registration does not require administrator rights, and Task Scheduler is no longer used. LayoutFixer considers autostart enabled only when the registered command matches its current executable path. If you move `LayoutFixer.exe`, enable **Start with Windows** again from the new location.
-
-## Icon
-
-You can generate a multi-size `.ico` file from any PNG with:
-
-```powershell
-.\make-icon.ps1 .\LF2.png .\app.ico
-```
-
-Default icon sizes:
-
-- `16x16`
-- `32x32`
-- `48x48`
-- `256x256`
+Каждый push проверяет GitHub: тесты, сборка установщика, установка, обновление и удаление. Выпуск запускается вручную: Actions → Release. Чужие библиотеки перечислены в [THIRD-PARTY.md](THIRD-PARTY.md).

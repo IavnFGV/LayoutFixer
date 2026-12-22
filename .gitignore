@@ -6,3 +6,6 @@ release/
 *.user
 *.log
 .vs/
+dist/
+runtime/
+__pycache__/
