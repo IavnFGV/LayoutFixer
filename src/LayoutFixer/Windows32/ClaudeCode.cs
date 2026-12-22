@@ -70,7 +70,7 @@ internal static class ClaudeCode
         if (!await Seen(state => state.Caret == line.From && state.Text.TrimEnd() == line.Without.TrimEnd())) return false;
         return Typing.Type(text);
 
-        InputLine? Now() => Input(terminal, Rows(terminal));
+        InputLine? Now() => Input(terminal, Rows(terminal, colors: false));
 
         async Task<bool> Seen(Func<InputLine, bool> right)
         {
@@ -92,41 +92,63 @@ internal static class ClaudeCode
         return new(row.Text.PadRight(column), row.From, row.To, column); // Spaces at the end are seen only by the cursor.
     }
 
-    private static List<Row> Rows(TextPattern terminal)
+    /// <summary>Every question goes to another process, so there are as few of them as possible.</summary>
+    private static List<Row> Rows(TextPattern terminal, bool colors = true)
     {
         var rows = new List<Row>();
         if (terminal.GetVisibleRanges() is not { Length: > 0 } visible) return rows;
-        var line = First(visible[0], TextUnit.Line);
+        var line = visible[0].Clone();
+        line.MoveEndpointByRange(TextPatternRangeEndpoint.End, line, TextPatternRangeEndpoint.Start);
+        line.ExpandToEnclosingUnit(TextUnit.Line);
         while (rows.Count < 400 && line.CompareEndpoints(TextPatternRangeEndpoint.Start, visible[^1], TextPatternRangeEndpoint.End) < 0)
         {
-            var text = line.GetText(-1).TrimEnd();
-            var (from, to) = Colored(line);
-            rows.Add(new(line.Clone(), text, from, to));
+            var text = line.GetText(-1);
+            var (from, to) = colors ? Colored(line, text.Length) : (0, 0);
+            rows.Add(new(line.Clone(), text.TrimEnd(), from, to));
             if (line.Move(TextUnit.Line, 1) == 0) break;
         }
         return rows;
     }
 
-    private static (int From, int To) Colored(TextPatternRange line)
+    private static (int From, int To) Colored(TextPatternRange row, int length)
     {
-        var color = line.GetAttributeValue(TextPattern.BackgroundColorAttribute);
-        if (color is SelectionColor) return (0, line.GetText(-1).Length);
+        var color = row.GetAttributeValue(TextPattern.BackgroundColorAttribute);
+        if (color is SelectionColor) return (0, length);
         if (color != TextPattern.MixedAttributeValue) return (0, 0);
-        var letter = First(line, TextUnit.Character);
-        var (from, to) = (0, 0);
-        for (var column = 0; column < 1000 && letter.CompareEndpoints(TextPatternRangeEndpoint.Start, line, TextPatternRangeEndpoint.End) < 0; column++)
-        {
-            if (letter.GetAttributeValue(TextPattern.BackgroundColorAttribute) is SelectionColor) (from, to) = (to == 0 ? column : from, column + 1);
-            if (letter.Move(TextUnit.Character, 1) == 0) break;
-        }
-        return (from, to);
-    }
+        // The row is one color, then the selection, then the rest: both borders are found by halves.
+        // The terminal leaves the last letter of a piece out of the answer, so every border is made exact by single letters.
+        if (Exact(Longest(0, length, found => found is int and not SelectionColor), selected: true) is not { } from) return (0, 0);
+        var to = Exact(from + Longest(from, length - from, found => found is SelectionColor), selected: false);
+        return to is { } end ? (from, end) : (0, 0);
 
-    private static TextPatternRange First(TextPatternRange range, TextUnit unit)
-    {
-        var first = range.Clone();
-        first.MoveEndpointByRange(TextPatternRangeEndpoint.End, first, TextPatternRangeEndpoint.Start);
-        first.ExpandToEnclosingUnit(unit);
-        return first;
+        // The first column from which the letters are selected, or are not any more. Null when it is not near: the row has other colors.
+        int? Exact(int near, bool selected)
+        {
+            for (var border = Math.Max(0, near - 2); border <= Math.Min(length, near + 2); border++)
+                if ((border == 0 || Selected(border - 1) != selected) && (border == length ? !selected : Selected(border) == selected)) return border;
+            return null;
+        }
+
+        bool Selected(int column) => Color(column, 1) is SelectionColor;
+
+        int Longest(int start, int most, Func<object, bool> right)
+        {
+            var (good, bad) = (0, most + 1);
+            while (bad - good > 1)
+            {
+                var middle = (good + bad) / 2;
+                if (right(Color(start, middle))) good = middle; else bad = middle;
+            }
+            return good;
+        }
+
+        object Color(int start, int count)
+        {
+            var part = row.Clone();
+            part.MoveEndpointByRange(TextPatternRangeEndpoint.End, part, TextPatternRangeEndpoint.Start);
+            part.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, start + count);
+            if (start > 0) part.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, start);
+            return part.GetAttributeValue(TextPattern.BackgroundColorAttribute);
+        }
     }
 }

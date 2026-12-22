@@ -161,7 +161,7 @@ internal sealed class App(bool demo, bool updated) : Application
             // In our own window there is nothing to copy: it corrects at once.
             if (text != null && new WindowInteropHelper(text).Handle is var own && own != IntPtr.Zero && own == KeyboardLayout.GetForegroundWindow()) { text.Poke(); return; }
             var window = KeyboardLayout.GetForegroundWindow();
-            var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(600));
+            var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(1000));
             if (closing) return;
             if (selected?.Replace is { } replace)
             {
