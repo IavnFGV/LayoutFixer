@@ -1,9 +1,6 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/name-dark.png">
-    <img src="docs/images/name-light.png" alt="Ирис" height="112">
-  </picture>
-</h1>
+<p align="center"><img src="docs/images/flower.png" alt="" height="200"></p>
+<h1 align="center">Ирис</h1>
+<p align="center"><b>Русский</b> · <a href="README.en.md">English</a></p>
 
 Исправляет текст, набранный не в той раскладке: `ghbdtn` становится «привет». Программа для Windows, живёт значком у часов. Раньше называлась LayoutFixer.
 
@@ -61,10 +58,6 @@
 В греческих мифах Ирида – богиня радуги и вестница богов, она переносила слова между небом и землёй. По-гречески *iris* – и радуга, и цветок. Программа тоже переносит слова между двумя мирами, только это раскладки: `ghbdtn` становится «привет». Её герой – жёлтая серединка цветка: она превращается в текстовый курсор, проходит по слову и исправляет его.
 
 Ирис растёт в [Палисаднике](https://github.com/IavnFGV/palisadnik). Так моя бабушка называла садик за заборчиком, где росли и цветы, и огурцы. Здесь так же: маленькие программы, которые я вырастил для себя.
-
-## In English
-
-**Pocket Iris** fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. Select the text and press `Ctrl+Alt+F8`: it is corrected in place. If you agree that the program remembers your last keys (only in memory, off by default), it also corrects what you have just typed without selecting. Text in the clipboard is corrected only after a yes. Download the installer from [Releases](https://github.com/IavnFGV/pocket-iris/releases); no administrator rights and no separate .NET are needed. The program speaks English and Russian. It was called LayoutFixer before.
 
 ## Разработка
 

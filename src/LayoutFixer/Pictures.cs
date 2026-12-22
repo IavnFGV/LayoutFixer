@@ -49,6 +49,7 @@ internal static class Pictures
         Animations.User = false;
         var flower = theme.Flower;
         WriteIcon(Path.Combine(folder, "app.ico"), theme);
+        Large(flower, Bright(theme), Path.Combine(folder, "flower.png"));
         foreach (var language in new[] { LanguageChoice.Russian, LanguageChoice.English })
             foreach (var choice in new[] { ThemeChoice.Light, ThemeChoice.Dark })
             {
@@ -68,11 +69,6 @@ internal static class Pictures
                 await Settle();
                 Save(text, Path.Combine(folder, $"text-{name}.png"));
                 text.CloseForGood();
-                // The heading of the README.
-                var title = new NameView { Text = Speech.Of("Ирис", "Pocket Iris"), Height = 112 };
-                title.Measure(new Size(double.PositiveInfinity, 112));
-                title.Arrange(new Rect(title.DesiredSize));
-                Save(title, Path.Combine(folder, $"name-{name}.png"));
                 Before(flower, Path.Combine(folder, $"readme-hint-{name}.png"));
                 app.Fill();
                 foreach (var (part, moment) in new[] { ("start", .3), ("middle", 1.0), ("open", 2.4), ("end", 10.0) })
@@ -80,6 +76,16 @@ internal static class Pictures
                 Card(new HintCard(flower, App.Question("ghbdtn", Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?")), 2), null, Path.Combine(folder, $"hint-question-{name}.png"));
                 Card(new HintCard(flower, Speech.Of("Сначала скопируйте текст, потом нажмите Ctrl+Alt+F8.", "Copy a text first, then press Ctrl+Alt+F8."), 2), null, Path.Combine(folder, $"hint-words-{name}.png"));
             }
+    }
+
+    /// <summary>The large flower of the README. Bright colors: it is seen on a light and on a dark page.</summary>
+    private static void Large(Flower flower, (Color, Color, Color) colors, string file)
+    {
+        const double sign = 184, side = 4, top = 24; // The petals and the stem go a little further than the box.
+        var picture = new DrawingVisual();
+        using (var canvas = picture.RenderOpen())
+            Painter.Draw(canvas, new Rect(side, top, sign, sign), flower.Rays(144).Select(ray => new RayStroke(ray)), colors);
+        Save(picture, new Size(sign + 2 * side, sign + 2 * top), file);
     }
 
     /// <summary>The first picture of the README: a selected word before, the corrected one with the hint after. The flower is open.</summary>
@@ -157,11 +163,14 @@ internal static class Pictures
         encoder.Save(stream);
     }
 
+    private static (Color, Color, Color) Bright(Theme theme) =>
+        (Theme.Color(theme.Pair.Icon.First), Theme.Color(theme.Pair.Icon.Second), Theme.Color(theme.Flower.HeroColor!.Icon));
+
     /// <summary>app.ico of the program itself: bright colors, they are seen on a light and on a dark taskbar.</summary>
     private static void WriteIcon(string file, Theme theme)
     {
         int[] sizes = [16, 20, 24, 32, 40, 48, 64, 256];
-        var colors = (Theme.Color(theme.Pair.Icon.First), Theme.Color(theme.Pair.Icon.Second), Theme.Color(theme.Flower.HeroColor!.Icon));
+        var colors = Bright(theme);
         var pictures = sizes.Select(size =>
         {
             var visual = new DrawingVisual();
