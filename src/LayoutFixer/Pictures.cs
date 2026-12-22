@@ -67,6 +67,11 @@ internal static class Pictures
                 await Settle();
                 Save(text, Path.Combine(folder, $"text-{name}.png"));
                 text.CloseForGood();
+                // The heading of the README.
+                var title = new NameView { Text = Speech.Of("Ирис", "Pocket Iris"), Height = 112 };
+                title.Measure(new Size(double.PositiveInfinity, 112));
+                title.Arrange(new Rect(title.DesiredSize));
+                Save(title, Path.Combine(folder, $"name-{name}.png"));
                 app.Fill();
                 foreach (var (part, moment) in new[] { ("start", .3), ("middle", 1.0), ("open", 2.4), ("end", 10.0) })
                     Card(new HintCard(flower, "ghbdtn", "привет", Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), 2), moment, Path.Combine(folder, $"hint-{part}-{name}.png"));

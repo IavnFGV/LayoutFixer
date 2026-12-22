@@ -232,7 +232,7 @@ internal sealed class MainWindow : PalisadnikWindow
                 "In Greek myths Iris is the goddess of the rainbow and the messenger of the gods, she carried words between heaven and earth. In Greek iris is both the rainbow and the flower. The program carries words between two worlds too, only these are keyboard layouts. Its hero is the yellow heart of the flower: it becomes a text cursor, passes along the word and corrects it."))
         {
             Links = [(Speech.Of("Исходный код", "Source code"), new Uri("https://github.com/" + services.App.Repo)), (Speech.Of("Палисадник", "Pocket Garden"), new Uri("https://github.com/IavnFGV/palisadnik"))],
-        }, new FlowerSign { BloomOnHover = true }, new NameView { Text = name });
+        }, new FlowerSign { BloomOnHover = true });
         return page;
     }
 }

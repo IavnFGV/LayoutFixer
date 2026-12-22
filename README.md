@@ -1,4 +1,9 @@
-# Ирис
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/name-dark.png">
+    <img src="docs/images/name-light.png" alt="Ирис" height="112">
+  </picture>
+</h1>
 
 Исправляет текст, набранный не в той раскладке: `ghbdtn` становится «привет». Программа для Windows, живёт значком у часов. Раньше называлась LayoutFixer.
 
