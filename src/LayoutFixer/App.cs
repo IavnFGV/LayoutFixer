@@ -163,9 +163,9 @@ internal sealed class App(bool demo, bool updated) : Application
             var window = KeyboardLayout.GetForegroundWindow();
             var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(600));
             if (closing) return;
-            if (selected is { Editable: true } && Typing.Plain(selected.Text))
+            if (selected?.Replace is { } replace)
             {
-                var done = await Corrector.InPlace(selected.Text, window);
+                var done = await Corrector.InPlace(selected.Text, replace, window);
                 Services.Log(done);
                 if (closing) return;
                 if (done.Corrected != null)

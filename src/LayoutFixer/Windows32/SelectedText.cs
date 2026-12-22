@@ -6,8 +6,8 @@ using System.Windows.Automation.Text;
 namespace LayoutFixer.Windows32;
 
 /// <param name="Place">In pixels of the screen; null when the program does not tell.</param>
-/// <param name="Editable">What is typed now will take the place of the text.</param>
-internal sealed record Selection(string Text, Rect? Place, bool Editable);
+/// <param name="Replace">Puts a new text there without the clipboard, false when it did not work. Null when it cannot be done here.</param>
+internal sealed record Selection(string Text, Rect? Place, Func<string, Task<bool>>? Replace);
 
 /// <summary>What is selected in the program in front. Windows asks that program, the clipboard is not touched. Many programs do not tell.</summary>
 internal static class SelectedText
@@ -34,9 +34,11 @@ internal static class SelectedText
         if (field.Current.IsPassword || !field.TryGetCurrentPattern(TextPattern.Pattern, out var pattern)) return null;
         if (((TextPattern)pattern).GetSelection() is not [var range]) return null; // Several pieces at once cannot be typed over.
         var text = range.GetText(Longest + 1);
+        if (string.IsNullOrWhiteSpace(text) && field.Current.ClassName == "TermControl") return ClaudeCode.Find((TextPattern)pattern);
         if (string.IsNullOrWhiteSpace(text) || text.Length > Longest) return null;
         var lines = range.GetBoundingRectangles().Where(line => line is { Width: > 1, Height: > 1 }).ToArray();
-        return new(text, lines.Length == 0 ? null : lines.Aggregate(Rect.Union), Editable(field, range));
+        return new(text, lines.Length == 0 ? null : lines.Aggregate(Rect.Union), 
+            Editable(field, range) && Typing.Plain(text) ? corrected => Task.FromResult(Typing.Type(corrected)) : null);
     }
 
     /// <summary>Only when the program says so: on a web page typed letters would be commands.</summary>

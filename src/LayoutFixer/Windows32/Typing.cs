@@ -5,7 +5,8 @@ namespace LayoutFixer.Windows32;
 /// <summary>Types a text as if from the keyboard, in any layout. It takes the place of the selected one.</summary>
 internal static class Typing
 {
-    private const uint KeyboardInput = 1, KeyUp = 2, Unicode = 4;
+    private const uint KeyboardInput = 1, KeyUp = 2, Unicode = 4, Extended = 1;
+    internal const ushort Backspace = 0x08, Left = 0x25, Right = 0x27;
 
     /// <summary>The user still holds the combination: letters typed now would be commands.</summary>
     internal static async Task<bool> KeysReleased(TimeSpan patience)
@@ -22,7 +23,18 @@ internal static class Typing
     /// <returns>False when Windows did not take it, for example the program runs as administrator.</returns>
     internal static bool Type(string text)
     {
-        var keys = text.SelectMany(letter => new[] { Key(letter, 0), Key(letter, KeyUp) }).ToArray();
+        return Send(text.SelectMany(letter => new[] { Key(letter, 0), Key(letter, KeyUp) }));
+    }
+
+    internal static bool Press(ushort key, int times)
+    {
+        var kind = key == Backspace ? 0 : Extended;
+        return Send(Enumerable.Repeat(new[] { new Input { Kind = KeyboardInput, Code = key, Flags = kind }, new Input { Kind = KeyboardInput, Code = key, Flags = kind | KeyUp } }, times).SelectMany(pair => pair));
+    }
+
+    private static bool Send(IEnumerable<Input> all)
+    {
+        var keys = all.ToArray();
         return SendInput((uint)keys.Length, keys, Marshal.SizeOf<Input>()) == keys.Length;
     }
 
@@ -38,6 +50,7 @@ internal static class Typing
     private struct Input
     {
         [FieldOffset(0)] internal uint Kind;
+        [FieldOffset(8)] internal ushort Code;
         [FieldOffset(10)] internal ushort Scan;
         [FieldOffset(12)] internal uint Flags;
     }

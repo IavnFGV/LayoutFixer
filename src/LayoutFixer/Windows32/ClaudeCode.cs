@@ -1,0 +1,132 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Text;
+
+namespace LayoutFixer.Windows32;
+
+/// <summary>The line where the user types. Columns are letters from the left edge of the terminal.</summary>
+/// <param name="To">The first column after the selection.</param>
+internal sealed record InputLine(string Text, int From, int To, int Caret)
+{
+    /// <summary>After the prompt and a space.</summary>
+    private const int Start = 2;
+
+    /// <summary>The selection without the prompt and without the empty place after the text. Null when nothing is left.</summary>
+    internal InputLine? Trimmed()
+    {
+        var line = this with { From = Math.Max(From, Start), To = Math.Min(To, Text.Length) };
+        while (line.From < line.To && char.IsWhiteSpace(Text[line.To - 1])) line = line with { To = line.To - 1 };
+        // Signs of double width take two places on the screen, then the columns are not letters.
+        return line.From < line.To && line.Caret >= Start && !Text.Any(char.IsSurrogate) ? line : null;
+    }
+
+    internal string Selected => Text[From..To];
+    internal string Without => Text[..From] + Text[To..];
+
+    /// <summary>The only row between two rules. A text of several rows is not touched.</summary>
+    internal static int? Row(IReadOnlyList<string> rows)
+    {
+        for (var i = rows.Count - 2; i > 0; i--)
+            if (rows[i].StartsWith('❯') && Rule(rows[i - 1]) && Rule(rows[i + 1])) return i;
+        return null;
+
+        static bool Rule(string row) => row.StartsWith("─────", StringComparison.Ordinal);
+    }
+}
+
+/// <summary>
+/// Claude Code draws the selection itself: the terminal knows nothing about it, but tells the color under every letter.
+/// Checked with version 2.1 in Windows Terminal.
+/// </summary>
+internal static class ClaudeCode
+{
+    private const int SelectionColor = 0x7F4C19; // #194C7F, Windows keeps blue first.
+    private static readonly TimeSpan Redraw = TimeSpan.FromSeconds(1.5);
+
+    private sealed record Row(TextPatternRange Range, string Text, int From, int To);
+
+    internal static Selection? Find(TextPattern terminal)
+    {
+        var rows = Rows(terminal);
+        var selected = rows.Where(row => row.To > row.From).ToArray();
+        if (selected.Length == 0) return null;
+        var lines = selected.SelectMany(row => row.Range.GetBoundingRectangles()).Where(line => line is { Width: > 1, Height: > 1 }).ToArray();
+        Rect? place = lines.Length == 0 ? null : lines.Aggregate(Rect.Union);
+        if (selected.Length == 1 && Input(terminal, rows) is { } input && input.Trimmed() is { } line)
+            return new(line.Selected, place, text => Task.Run(() => Replace(terminal, line, text)));
+        // Somewhere in the conversation: it can be read, but not changed.
+        var text = string.Join(" ", selected.Select(row => row.Text[Math.Min(row.From, row.Text.Length)..Math.Min(row.To, row.Text.Length)].Trim()).Where(part => part != ""));
+        return text == "" ? null : new(text, place, null);
+    }
+
+    /// <summary>Every step is checked on the screen before the next one.</summary>
+    private static async Task<bool> Replace(TextPattern terminal, InputLine line, string text)
+    {
+        if (Now() is not { } now || now.Text != line.Text) return false;
+        var steps = line.To - now.Caret;
+        if (steps != 0 && !Typing.Press(steps > 0 ? Typing.Right : Typing.Left, Math.Abs(steps))) return false;
+        if (!await Seen(state => state.Caret == line.To && state.Text == line.Text)) return false;
+        if (!Typing.Press(Typing.Backspace, line.To - line.From)) return false;
+        if (!await Seen(state => state.Caret == line.From && state.Text.TrimEnd() == line.Without.TrimEnd())) return false;
+        return Typing.Type(text);
+
+        InputLine? Now() => Input(terminal, Rows(terminal));
+
+        async Task<bool> Seen(Func<InputLine, bool> right)
+        {
+            for (var end = DateTime.UtcNow + Redraw; DateTime.UtcNow < end; await Task.Delay(30))
+                if (Now() is { } state && right(state)) return true;
+            return false;
+        }
+    }
+
+    private static InputLine? Input(TextPattern terminal, List<Row> rows)
+    {
+        if (InputLine.Row([.. rows.Select(row => row.Text)]) is not { } index || terminal.GetSelection() is not [var caret]) return null;
+        var row = rows[index];
+        if (caret.CompareEndpoints(TextPatternRangeEndpoint.Start, row.Range, TextPatternRangeEndpoint.Start) < 0 ||
+            caret.CompareEndpoints(TextPatternRangeEndpoint.Start, row.Range, TextPatternRangeEndpoint.End) >= 0) return null;
+        var before = row.Range.Clone();
+        before.MoveEndpointByRange(TextPatternRangeEndpoint.End, caret, TextPatternRangeEndpoint.Start);
+        var column = before.GetText(-1).Length;
+        return new(row.Text.PadRight(column), row.From, row.To, column); // Spaces at the end are seen only by the cursor.
+    }
+
+    private static List<Row> Rows(TextPattern terminal)
+    {
+        var rows = new List<Row>();
+        if (terminal.GetVisibleRanges() is not { Length: > 0 } visible) return rows;
+        var line = First(visible[0], TextUnit.Line);
+        while (rows.Count < 400 && line.CompareEndpoints(TextPatternRangeEndpoint.Start, visible[^1], TextPatternRangeEndpoint.End) < 0)
+        {
+            var text = line.GetText(-1).TrimEnd();
+            var (from, to) = Colored(line);
+            rows.Add(new(line.Clone(), text, from, to));
+            if (line.Move(TextUnit.Line, 1) == 0) break;
+        }
+        return rows;
+    }
+
+    private static (int From, int To) Colored(TextPatternRange line)
+    {
+        var color = line.GetAttributeValue(TextPattern.BackgroundColorAttribute);
+        if (color is SelectionColor) return (0, line.GetText(-1).Length);
+        if (color != TextPattern.MixedAttributeValue) return (0, 0);
+        var letter = First(line, TextUnit.Character);
+        var (from, to) = (0, 0);
+        for (var column = 0; column < 1000 && letter.CompareEndpoints(TextPatternRangeEndpoint.Start, line, TextPatternRangeEndpoint.End) < 0; column++)
+        {
+            if (letter.GetAttributeValue(TextPattern.BackgroundColorAttribute) is SelectionColor) (from, to) = (to == 0 ? column : from, column + 1);
+            if (letter.Move(TextUnit.Character, 1) == 0) break;
+        }
+        return (from, to);
+    }
+
+    private static TextPatternRange First(TextPatternRange range, TextUnit unit)
+    {
+        var first = range.Clone();
+        first.MoveEndpointByRange(TextPatternRangeEndpoint.End, first, TextPatternRangeEndpoint.Start);
+        first.ExpandToEnclosingUnit(unit);
+        return first;
+    }
+}
