@@ -68,12 +68,10 @@ internal sealed class HintScene
     {
         var target = place ?? new Rect(mouse, new Size(1, 1));
         var middle = new Point(target.X + target.Width / 2, target.Y + target.Height / 2);
-        // A selection may be scrolled out of the screen.
-        if (SceneLayer.WorkArea(middle) is not { } area || !area.IntersectsWith(target))
-        {
-            if (place == null) return false;
-            return Stand(make, null, mouse, keep);
-        }
+        var found = SceneLayer.WorkArea(middle);
+        // A selection may be scrolled out of the screen. The mouse may be over the taskbar: then the hint stands beside it.
+        if (place != null && found?.IntersectsWith(target) != true) return Stand(make, null, mouse, keep);
+        if (found is not { } area) return false;
         if (!keep) Close();
         layer ??= new SceneLayer();
         if (!layer.IsVisible) layer.Present(new Rect(middle, new Size(1, 1))); // Only to learn the scale of this screen.

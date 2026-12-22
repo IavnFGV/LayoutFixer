@@ -5,7 +5,7 @@ namespace LayoutFixer.Windows32;
 /// <summary>Switches the layout of the window that has the keyboard. Moved from version 0.6 as it was: the order of steps matters.</summary>
 internal static class KeyboardLayout
 {
-    private const uint LanguageRequest = 0x0050, KeyUp = 2;
+    private const uint LanguageRequest = 0x0050, KeyUp = 2, AbortIfHung = 2;
 
     /// <returns>Null when the layout is right now, otherwise a short name of what went wrong.</returns>
     internal static string? SwitchTo(string? layout)
@@ -30,7 +30,7 @@ internal static class KeyboardLayout
         var focused = GetFocus();
         AttachThreadInput(own, thread, false);
         var target = focused != IntPtr.Zero ? focused : window;
-        SendMessage(target, LanguageRequest, IntPtr.Zero, next);
+        SendMessageTimeout(target, LanguageRequest, IntPtr.Zero, next, AbortIfHung, 1000, out _); // A hung program must not hang the keyboard.
         PostMessage(target, LanguageRequest, IntPtr.Zero, next);
 
         Thread.Sleep(100);
@@ -76,7 +76,7 @@ internal static class KeyboardLayout
     [DllImport("user32.dll")] private static extern int GetKeyboardLayoutList(int count, [Out] IntPtr[]? list);
     [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint from, uint to, bool attach);
     [DllImport("user32.dll")] private static extern IntPtr GetFocus();
-    [DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr word, IntPtr data);
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr word, IntPtr data, uint flags, uint milliseconds, out IntPtr result);
     [DllImport("user32.dll", EntryPoint = "PostMessageW")] private static extern bool PostMessage(IntPtr window, uint message, IntPtr word, IntPtr data);
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();

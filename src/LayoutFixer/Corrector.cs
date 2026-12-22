@@ -17,7 +17,8 @@ internal static class Corrector
         if (string.IsNullOrWhiteSpace(text)) return new(null, null, null, null, Task.FromResult<Rect?>(null));
         var place = SelectedText.FindAsync(Patience); // Meanwhile the layout is being switched.
         var corrected = TranslITMap.Convert(text, out var layout);
-        if (!ClipboardText.Set(corrected)) return new(text, null, layout, "ClipboardBusy", place);
-        return new(text, corrected, layout, KeyboardLayout.SwitchTo(layout), place);
+        var kept = ClipboardText.Set(corrected);
+        var problem = KeyboardLayout.SwitchTo(layout); // Even when the clipboard was busy, as in version 0.6.
+        return kept ? new(text, corrected, layout, problem, place) : new(text, null, layout, "ClipboardBusy", place);
     }
 }

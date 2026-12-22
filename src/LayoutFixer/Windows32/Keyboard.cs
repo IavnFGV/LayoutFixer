@@ -6,7 +6,7 @@ namespace LayoutFixer.Windows32;
 /// <summary>The key combination of the program and, while a hint is shown, Enter and Esc.</summary>
 internal sealed class Keyboard : IDisposable
 {
-    private const int HotKeyMessage = 0x0312, LowLevel = 13, KeyDown = 0x0100, Enter = 0x0D, Escape = 0x1B;
+    private const int HotKeyMessage = 0x0312, LowLevel = 13, KeyDown = 0x0100, Enter = 0x0D, Escape = 0x1B, NoRepeat = 0x4000;
     private readonly HwndSource source;
     private readonly HwndSourceHook receive; // The source holds it weakly.
     private readonly HookProc hook;          // And Windows does not hold it at all.
@@ -33,7 +33,7 @@ internal sealed class Keyboard : IDisposable
     internal bool Register(int modifiers, int key)
     {
         Release();
-        return Registered = RegisterHotKey(source.Handle, 1, modifiers, key);
+        return Registered = RegisterHotKey(source.Handle, 1, modifiers | NoRepeat, key); // Held keys would correct the text back and forth.
     }
 
     /// <summary>While the user is choosing a new combination, the old one must not work.</summary>

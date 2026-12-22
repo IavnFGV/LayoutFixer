@@ -16,7 +16,7 @@ internal sealed class App(bool demo, bool updated) : Application
     private TrayMenu? menu;
     private MainWindow? window;
     private TextWindow? text;
-    private bool busy;
+    private bool busy, closing;
 
     internal AppSettings Settings { get; private set; } = new();
     internal Keyboard Keys { get; private set; } = null!;
@@ -47,6 +47,7 @@ internal sealed class App(bool demo, bool updated) : Application
         {
             Services.Log("crash", error.Exception);
             hint.Close();
+            error.Handled = tray != null; // Once it lives near the clock, one failed action does not end it.
         };
 
         Keys = new Keyboard(Fix, hint.Dismiss);
@@ -76,6 +77,7 @@ internal sealed class App(bool demo, bool updated) : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        closing = true;
         window?.Stop();
         hint.Close();
         Keys?.Dispose();
@@ -88,6 +90,7 @@ internal sealed class App(bool demo, bool updated) : Application
 
     internal void Fill()
     {
+        if (closing) return;
         menu?.CloseForGood();
         menu = new TrayMenu(Speech.Of("Ирис", "Pocket Iris")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
         if (demo || Keys.Registered) menu.SetState(Speech.Of($"Скопируйте текст и нажмите {Settings.HotkeyDisplayName()}", $"Copy a text and press {Settings.HotkeyDisplayName()}"));
@@ -102,10 +105,11 @@ internal sealed class App(bool demo, bool updated) : Application
 
     internal void ShowSettings()
     {
+        if (tray == null && !Still || closing) return; // A second copy may ask before this one is ready.
         if (window == null)
         {
             window = new MainWindow(this);
-            window.Closed += (_, _) => window = null;
+            window.Closed += (closed, _) => { if (window == closed) window = null; }; // Another language brings a new window.
         }
         Open(window);
     }
@@ -115,7 +119,7 @@ internal sealed class App(bool demo, bool updated) : Application
         if (text == null)
         {
             text = new TextWindow();
-            text.Closed += (_, _) => text = null;
+            text.Closed += (closed, _) => { if (text == closed) text = null; };
         }
         Open(text);
     }
@@ -155,15 +159,17 @@ internal sealed class App(bool demo, bool updated) : Application
         {
             var mouse = SelectedText.Mouse;
             // In our own window there is nothing to copy: it corrects at once.
-            if (text != null && new WindowInteropHelper(text).Handle == KeyboardLayout.GetForegroundWindow()) { text.Poke(); return; }
+            if (text != null && new WindowInteropHelper(text).Handle is var own && own != IntPtr.Zero && own == KeyboardLayout.GetForegroundWindow()) { text.Poke(); return; }
             var done = Corrector.Fix();
             Services.Log(done);
+            var place = await done.Place;
+            if (closing) return;
             if (done.Text == null)
                 hint.Say(Speech.Of($"Сначала скопируйте текст, потом нажмите {Settings.HotkeyDisplayName()}.", $"Copy a text first, then press {Settings.HotkeyDisplayName()}."), mouse);
             else if (done.Corrected == null)
                 hint.Say(Speech.Of("Буфер обмена занят другой программой. Попробуйте ещё раз.", "Another program holds the clipboard. Try again."), mouse);
             else if (Settings.ShowHint)
-                hint.Correct(done.Text, done.Corrected, Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), await done.Place, mouse);
+                hint.Correct(done.Text, done.Corrected, Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), place, mouse);
         }
         catch (Exception error) { Services.Log("fix_layout", error); }
         finally { busy = false; }

@@ -23,16 +23,29 @@ internal static class ClipboardText
         return text;
     }
 
-    /// <returns>False when the clipboard was busy all the time.</returns>
-    internal static bool Set(string text) => Open(() =>
+    /// <returns>False when the clipboard did not take the text, for example it was busy all the time.</returns>
+    internal static bool Set(string text)
     {
+        // The memory first: if there is none, the clipboard keeps what it had.
         var bytes = System.Text.Encoding.Unicode.GetBytes(text + "\0");
-        EmptyClipboard();
         var handle = GlobalAlloc(Moveable, (UIntPtr)bytes.Length);
-        Marshal.Copy(bytes, 0, GlobalLock(handle), bytes.Length);
-        GlobalUnlock(handle);
-        SetClipboardData(UnicodeText, handle);
-    });
+        if (handle == IntPtr.Zero) return false;
+        var taken = false; // Then the memory belongs to Windows.
+        try
+        {
+            var memory = GlobalLock(handle);
+            if (memory == IntPtr.Zero) return false;
+            Marshal.Copy(bytes, 0, memory, bytes.Length);
+            GlobalUnlock(handle);
+            Open(() =>
+            {
+                EmptyClipboard();
+                taken = SetClipboardData(UnicodeText, handle) != IntPtr.Zero;
+            });
+            return taken;
+        }
+        finally { if (!taken) GlobalFree(handle); }
+    }
 
     private static bool Open(Action work)
     {
@@ -55,6 +68,7 @@ internal static class ClipboardText
     [DllImport("user32.dll")] private static extern IntPtr SetClipboardData(uint format, IntPtr memory);
     [DllImport("user32.dll")] private static extern bool IsClipboardFormatAvailable(uint format);
     [DllImport("kernel32.dll")] private static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
+    [DllImport("kernel32.dll")] private static extern IntPtr GlobalFree(IntPtr memory);
     [DllImport("kernel32.dll")] private static extern IntPtr GlobalLock(IntPtr memory);
     [DllImport("kernel32.dll")] private static extern bool GlobalUnlock(IntPtr memory);
 }
