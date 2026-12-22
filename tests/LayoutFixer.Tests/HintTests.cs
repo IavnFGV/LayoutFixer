@@ -84,5 +84,13 @@ public sealed class HintTests
         Assert.Equal(new string('x', 60) + "…", HintCard.Short(new string('x', 100)));
     }
 
+    [Fact]
+    public void OnlyOneLineIsTypedOverTheSelection()
+    {
+        Assert.True(LayoutFixer.Windows32.Typing.Plain("ghbdtn, vbh!"));
+        Assert.False(LayoutFixer.Windows32.Typing.Plain("ghbdtn\r"));
+        Assert.False(LayoutFixer.Windows32.Typing.Plain("a\tb"));
+    }
+
     private static void Near(Heart a, Heart b) => Assert.True(Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Half - b.Half) + Math.Abs(a.Width - b.Width) < 1e-6, $"{a} {b}");
 }

@@ -160,18 +160,49 @@ internal sealed class App(bool demo, bool updated) : Application
             var mouse = SelectedText.Mouse;
             // In our own window there is nothing to copy: it corrects at once.
             if (text != null && new WindowInteropHelper(text).Handle is var own && own != IntPtr.Zero && own == KeyboardLayout.GetForegroundWindow()) { text.Poke(); return; }
-            var done = Corrector.Fix();
-            Services.Log(done);
-            var place = await done.Place;
+            var window = KeyboardLayout.GetForegroundWindow();
+            var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(600));
             if (closing) return;
-            if (done.Text == null)
-                hint.Say(Speech.Of($"Сначала скопируйте текст, потом нажмите {Settings.HotkeyDisplayName()}.", $"Copy a text first, then press {Settings.HotkeyDisplayName()}."), mouse);
-            else if (done.Corrected == null)
-                hint.Say(Speech.Of("Буфер обмена занят другой программой. Попробуйте ещё раз.", "Another program holds the clipboard. Try again."), mouse);
-            else if (Settings.ShowHint)
-                hint.Correct(done.Text, done.Corrected, Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), place, mouse);
+            if (selected is { Editable: true } && Typing.Plain(selected.Text))
+            {
+                var done = await Corrector.InPlace(selected.Text, window);
+                Services.Log(done);
+                if (closing) return;
+                if (done.Corrected != null)
+                {
+                    if (Settings.ShowHint) hint.Correct(selected.Text, done.Corrected, Speech.Of("Исправлено", "Corrected"), selected.Place, mouse, keys: false);
+                    return;
+                }
+            }
+            // The clipboard is changed only after a yes.
+            if (selected != null)
+                Ask(selected.Text, Speech.Of("Здесь текст на месте не заменить.", "The text cannot be replaced here."), Speech.Of("Положить исправленный в буфер?", "Put the corrected one into the clipboard?"));
+            else if (ClipboardText.Get() is { } copied && !string.IsNullOrWhiteSpace(copied))
+                Ask(copied, Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?"));
+            else
+                hint.Say(Speech.Of($"Выделите или скопируйте текст, потом нажмите {Settings.HotkeyDisplayName()}.", $"Select or copy a text, then press {Settings.HotkeyDisplayName()}."), mouse);
+
+            void Ask(string text, string reason, string question) => hint.Ask(Question(text, reason, question), mouse, () => ToClipboard(text, mouse));
         }
         catch (Exception error) { Services.Log("fix_layout", error); }
         finally { busy = false; }
+    }
+
+    internal static string Question(string text, string reason, string question) =>
+        $"{reason}\n{question}\n{HintCard.Short(text, 24)} → {HintCard.Short(TranslITMap.Convert(text), 24)}\n{Speech.Of("Enter – да, Esc – нет", "Enter – yes, Esc – no")}";
+
+    private void ToClipboard(string text, Point mouse)
+    {
+        if (closing) return;
+        try
+        {
+            var done = Corrector.ToClipboard(text);
+            Services.Log(done);
+            if (done.Corrected == null)
+                hint.Say(Speech.Of("Буфер обмена занят другой программой. Попробуйте ещё раз.", "Another program holds the clipboard. Try again."), mouse);
+            else if (Settings.ShowHint)
+                hint.Correct(text, done.Corrected, Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), null, mouse, keys: true);
+        }
+        catch (Exception error) { Services.Log("fix_layout", error); }
     }
 }

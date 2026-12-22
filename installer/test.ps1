@@ -64,6 +64,9 @@ try {
     Add-Type -Namespace Test -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);'
     foreach ($key in 0x11, 0x12, 0x77) { [Test.Keys]::keybd_event($key, 0, 0, [UIntPtr]::Zero) }
     foreach ($key in 0x77, 0x12, 0x11) { [Test.Keys]::keybd_event($key, 0, 2, [UIntPtr]::Zero) }
+    Start-Sleep 2
+    Check ((Get-Clipboard -Raw) -ceq 'ghbdtn') 'the clipboard is not changed without a yes'
+    foreach ($up in 0, 2) { [Test.Keys]::keybd_event(0x0D, 0, $up, [UIntPtr]::Zero) } # Enter agrees.
     $hello = -join [char[]](0x43F, 0x440, 0x438, 0x432, 0x435, 0x442)
     foreach ($i in 1..40) { if ((Get-Clipboard -Raw) -ceq $hello) { break }; Start-Sleep -Milliseconds 250 }
     Check ((Get-Clipboard -Raw) -ceq $hello) 'the key combination corrects the copied text'

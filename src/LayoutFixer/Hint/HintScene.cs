@@ -11,14 +11,16 @@ namespace LayoutFixer.Hint;
 /// <summary>A hint over all windows. It takes neither the mouse nor the keyboard, and goes away by itself.</summary>
 internal sealed class HintScene
 {
-    private const double Life = 4, Gap = 8;
+    private const double Usual = 4, Asking = 8, Gap = 8;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly DispatcherTimer wait = new();
     private SceneLayer? layer;
     private HintMotion motion = new(RayMotion.Current);
     private HintCard? card;
     private Rect box;
-    private double scale, shown, leaving;
+    private double scale, shown, leaving, life;
+    private bool takesKeys;
+    private Action? agreed;
     private bool drawing;
 
     internal HintScene() => wait.Tick += (_, _) => { wait.Stop(); Leave(); };
@@ -29,13 +31,15 @@ internal sealed class HintScene
     internal bool Visible => card != null && leaving == 0;
 
     /// <param name="place">The selected text in pixels; null puts the hint at the mouse.</param>
-    internal void Correct(string before, string after, string note, Rect? place, Point mouse)
+    /// <param name="keys">Enter and Esc only hide the hint. Without it they also do their work in the program.</param>
+    internal void Correct(string before, string after, string note, Rect? place, Point mouse, bool keys)
     {
         var (old, oldBox, now) = (Visible, box, Now);
         if (!Stand(density => new HintCard(Theme.Current!.Flower, before, after, note, density), place, mouse, keep: old)) return;
         if (!old) motion = new(RayMotion.Current);
         var moved = old ? ((oldBox.X - box.X) / scale, (oldBox.Y - box.Y) / scale) : default;
         motion.Fix(card!.Home, card!.Cursor, now, moved);
+        (life, takesKeys, agreed) = (Usual, keys, null);
         Begin(now);
     }
 
@@ -44,15 +48,27 @@ internal sealed class HintScene
         if (!Stand(density => new HintCard(Theme.Current!.Flower, message, density), null, mouse, keep: false)) return;
         motion = new(RayMotion.Current);
         motion.Stay(card!.Home);
+        (life, takesKeys, agreed) = (Usual, true, null);
         Begin(Now);
     }
 
+    /// <summary>Enter agrees. Esc, another press of the combination or no answer changes nothing.</summary>
+    internal void Ask(string question, Point mouse, Action agree)
+    {
+        Say(question, mouse);
+        if (Visible) (life, agreed) = (Asking, agree);
+    }
+
     /// <summary>Enter or Esc.</summary>
-    internal bool Dismiss()
+    /// <returns>True when nobody else should get the key.</returns>
+    internal bool Dismiss(bool enter)
     {
         if (!Visible) return false;
-        wait.Dispatcher.BeginInvoke(Leave); // The keyboard waits for the answer, the picture may come later.
-        return true;
+        var answer = enter ? agreed : null;
+        agreed = null;
+        // The keyboard waits for this method, the rest may come later.
+        wait.Dispatcher.BeginInvoke(() => { Leave(); answer?.Invoke(); });
+        return takesKeys;
     }
 
     internal void Close()
@@ -126,7 +142,7 @@ internal sealed class HintScene
         if (leaving > 0 || !frame.AtRest) return;
         // Nothing moves: no more frames until it is time to go.
         Rest();
-        wait.Interval = TimeSpan.FromSeconds(Math.Max(.01, shown + Life - now));
+        wait.Interval = TimeSpan.FromSeconds(Math.Max(.01, shown + life - now));
         wait.Start();
     }
 

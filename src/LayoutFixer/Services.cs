@@ -50,7 +50,7 @@ internal sealed class Services
     /// <summary>Only the length and the layout. The text itself never gets to the journal.</summary>
     internal void Log(Correction done)
     {
-        var problem = done.Text == null ? "NoText" : done.LayoutProblem;
+        var problem = done.Text == null ? "NoText" : done.Problem;
         journal.Add(new JournalEvent(Guid.NewGuid().ToString(), problem == null ? "succeeded" : "failed", "fix_layout",
             problem == null ? null : new EventError(problem, null, null),
             Attributes: new() { ["length"] = JsonSerializer.SerializeToElement(done.Text?.Length ?? 0), ["layout"] = JsonSerializer.SerializeToElement(done.Layout) }));

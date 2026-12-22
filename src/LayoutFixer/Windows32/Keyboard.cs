@@ -10,14 +10,14 @@ internal sealed class Keyboard : IDisposable
     private readonly HwndSource source;
     private readonly HwndSourceHook receive; // The source holds it weakly.
     private readonly HookProc hook;          // And Windows does not hold it at all.
-    private readonly Func<bool> dismiss;
+    private readonly Func<bool, bool> dismiss;
     private readonly IntPtr hooked;
 
     /// <summary>Whether Windows gave the combination to us. Another program may have it.</summary>
     internal bool Registered { get; private set; }
 
-    /// <param name="dismiss">Enter or Esc: hides the hint; true when there was one, then nobody else gets the key.</param>
-    internal Keyboard(Action pressed, Func<bool> dismiss)
+    /// <param name="dismiss">Enter or Esc: hides the hint, the argument is true for Enter; when it returns true, nobody else gets the key.</param>
+    internal Keyboard(Action pressed, Func<bool, bool> dismiss)
     {
         this.dismiss = dismiss;
         source = new HwndSource(new HwndSourceParameters("LayoutFixerKeys") { ParentWindow = new IntPtr(-3) });
@@ -44,7 +44,7 @@ internal sealed class Keyboard : IDisposable
     }
 
     private IntPtr Hook(int code, IntPtr word, IntPtr data) =>
-        code >= 0 && word == KeyDown && Marshal.ReadInt32(data) is Enter or Escape && dismiss() ? 1 : CallNextHookEx(hooked, code, word, data);
+        code >= 0 && word == KeyDown && Marshal.ReadInt32(data) is Enter or Escape && dismiss(Marshal.ReadInt32(data) == Enter) ? 1 : CallNextHookEx(hooked, code, word, data);
 
     public void Dispose()
     {

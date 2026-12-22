@@ -70,6 +70,7 @@ internal static class Pictures
                 app.Fill();
                 foreach (var (part, moment) in new[] { ("start", .3), ("middle", 1.0), ("open", 2.4), ("end", 10.0) })
                     Card(new HintCard(flower, "ghbdtn", "привет", Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), 2), moment, Path.Combine(folder, $"hint-{part}-{name}.png"));
+                Card(new HintCard(flower, App.Question("ghbdtn", Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?")), 2), null, Path.Combine(folder, $"hint-question-{name}.png"));
                 Card(new HintCard(flower, Speech.Of("Сначала скопируйте текст, потом нажмите Ctrl+Alt+F8.", "Copy a text first, then press Ctrl+Alt+F8."), 2), null, Path.Combine(folder, $"hint-words-{name}.png"));
             }
     }

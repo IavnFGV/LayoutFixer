@@ -93,10 +93,10 @@ internal sealed class HintCard
         [.. Enumerable.Range(0, text.Length + 1).Select(n => n == 0 ? 0 : Text(text[..n], "TextSize", 15, "Ink").WidthIncludingTrailingWhitespace)];
 
     /// <summary>One line: breaks become spaces, a long text is cut.</summary>
-    internal static string Short(string text)
+    internal static string Short(string text, int longest = Longest)
     {
         var line = Regex.Replace(text.Trim(), @"\s+", " ");
-        return line.Length > Longest ? line[..Longest] + "…" : line;
+        return line.Length > longest ? line[..longest] + "…" : line;
     }
 
     private FormattedText Text(string text, string size, double usual, string brush) => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,

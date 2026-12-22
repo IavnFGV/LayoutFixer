@@ -1,24 +1,30 @@
-using System.Windows;
 using LayoutFixer.Windows32;
 
 namespace LayoutFixer;
 
-/// <summary>What one press has done. Text is null when there was nothing to correct.</summary>
-internal sealed record Correction(string? Text, string? Corrected, string? Layout, string? LayoutProblem, Task<Rect?> Place);
+/// <summary>What was corrected. Corrected is null when it did not get to its place.</summary>
+internal sealed record Correction(string? Text, string? Corrected, string? Layout, string? Problem);
 
-/// <summary>The work itself: the text in the clipboard, then the layout. The user pastes the text.</summary>
+/// <summary>The work itself: a new text, then the layout.</summary>
 internal static class Corrector
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromMilliseconds(250);
-
-    internal static Correction Fix()
+    /// <summary>Over the selected text. The clipboard stays as it was.</summary>
+    /// <param name="window">Where the text was selected: nothing is typed into another one.</param>
+    internal static async Task<Correction> InPlace(string text, IntPtr window)
     {
-        var text = ClipboardText.Get();
-        if (string.IsNullOrWhiteSpace(text)) return new(null, null, null, null, Task.FromResult<Rect?>(null));
-        var place = SelectedText.FindAsync(Patience); // Meanwhile the layout is being switched.
+        var corrected = TranslITMap.Convert(text, out var layout);
+        if (!await Typing.KeysReleased(TimeSpan.FromSeconds(2))) return new(text, null, layout, "KeysHeld");
+        if (KeyboardLayout.GetForegroundWindow() != window) return new(text, null, layout, "OtherWindow");
+        if (!Typing.Type(corrected)) return new(text, null, layout, "NotTyped");
+        return new(text, corrected, layout, KeyboardLayout.SwitchTo(layout));
+    }
+
+    /// <summary>Into the clipboard, the user pastes it. Only after the user agreed: what was there is lost.</summary>
+    internal static Correction ToClipboard(string text)
+    {
         var corrected = TranslITMap.Convert(text, out var layout);
         var kept = ClipboardText.Set(corrected);
         var problem = KeyboardLayout.SwitchTo(layout); // Even when the clipboard was busy, as in version 0.6.
-        return kept ? new(text, corrected, layout, problem, place) : new(text, null, layout, "ClipboardBusy", place);
+        return kept ? new(text, corrected, layout, problem) : new(text, null, layout, "ClipboardBusy");
     }
 }

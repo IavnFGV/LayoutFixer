@@ -57,7 +57,7 @@ public sealed class SettingsTests : IDisposable
     {
         Directory.CreateDirectory(AppFolder.Path);
         var services = new Services(demo: true);
-        services.Log(new Correction("ghbdtn-secret", "привет-secret", "ru", null, Task.FromResult<System.Windows.Rect?>(null)));
+        services.Log(new Correction("ghbdtn-secret", "привет-secret", "ru", null));
         try { throw new InvalidOperationException("secret"); }
         catch (Exception error) { services.Log("fix_layout", error); }
         var journal = File.ReadAllText(AppFolder.Of("events.jsonl"));
