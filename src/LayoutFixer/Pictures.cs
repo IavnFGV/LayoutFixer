@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -72,12 +73,48 @@ internal static class Pictures
                 title.Measure(new Size(double.PositiveInfinity, 112));
                 title.Arrange(new Rect(title.DesiredSize));
                 Save(title, Path.Combine(folder, $"name-{name}.png"));
+                Before(flower, Path.Combine(folder, $"readme-hint-{name}.png"));
                 app.Fill();
                 foreach (var (part, moment) in new[] { ("start", .3), ("middle", 1.0), ("open", 2.4), ("end", 10.0) })
                     Card(new HintCard(flower, "ghbdtn", "привет", Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), 2), moment, Path.Combine(folder, $"hint-{part}-{name}.png"));
                 Card(new HintCard(flower, App.Question("ghbdtn", Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?")), 2), null, Path.Combine(folder, $"hint-question-{name}.png"));
                 Card(new HintCard(flower, Speech.Of("Сначала скопируйте текст, потом нажмите Ctrl+Alt+F8.", "Copy a text first, then press Ctrl+Alt+F8."), 2), null, Path.Combine(folder, $"hint-words-{name}.png"));
             }
+    }
+
+    /// <summary>The first picture of the README: a selected word before, the corrected one with the hint after. The flower is open.</summary>
+    private static void Before(Flower flower, string file)
+    {
+        const double zoom = 1.5, width = 236, height = 130, gap = 56;
+        var picture = new DrawingVisual();
+        using (var canvas = picture.RenderOpen())
+        {
+            canvas.PushTransform(new ScaleTransform(zoom, zoom));
+            Field(0, "ghbdtn", true);
+            Field(width + gap, "привет", false);
+            var arrow = new Pen(SceneLayer.BrushFor("Muted"), 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            var (middle, y) = (width + gap / 2, height / 2);
+            canvas.DrawLine(arrow, new Point(middle - 12, y), new Point(middle + 12, y));
+            canvas.DrawLine(arrow, new Point(middle + 6, y - 6), new Point(middle + 12, y));
+            canvas.DrawLine(arrow, new Point(middle + 6, y + 6), new Point(middle + 12, y));
+            var card = new HintCard(flower, "ghbdtn", "привет", Speech.Of("Исправлено", "Corrected"), 3);
+            var motion = new HintMotion(new RayMotion { User = true, System = true });
+            motion.Stay(card.Home);
+            canvas.PushTransform(new TranslateTransform(width + gap + 16, 52));
+            card.Draw(canvas, motion.Frame(0));
+            canvas.Pop();
+            canvas.Pop();
+
+            void Field(double x, string word, bool selected)
+            {
+                canvas.DrawRoundedRectangle(SceneLayer.BrushFor("Surface"), new Pen(SceneLayer.BrushFor("Line"), 1), new Rect(x + .5, .5, width - 1, height - 1), 9, 9);
+                var text = new FormattedText(word, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    new Typeface(Palisadnik.Wpf.Fonts.Text, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 18, SceneLayer.BrushFor("Ink"), 3);
+                if (selected) canvas.DrawRectangle(new SolidColorBrush(Color.FromArgb(90, 120, 110, 240)), null, new Rect(x + 15, 14, text.Width + 4, text.Height + 2));
+                canvas.DrawText(text, new Point(x + 17, 15));
+            }
+        }
+        Save(picture, new Size((2 * width + gap) * zoom, height * zoom), file);
     }
 
     private static T Aside<T>(T window) where T : PalisadnikWindow
