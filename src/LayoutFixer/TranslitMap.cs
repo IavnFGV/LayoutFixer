@@ -204,17 +204,38 @@ public static class TranslITMap
                 lookup.TryAdd(WithShift(from), WithShift(to));
         }
 
+        // Then the signs that stand on other keys: a full stop is typed as a slash.
+        var signs = Signs(Layouts[srcCol], Layouts[dstCol]);
+        for (int i = 0; i < signs.From.Length; i++)
+            lookup.TryAdd(signs.From[i], signs.To[i]);
+
         var result = new char[text.Length];
 
         for (int i = 0; i < text.Length; i++)
         {
+            // 3,14 and 10:30 are numbers in any layout.
+            bool inNumber = i > 0 && i < text.Length - 1
+                && char.IsDigit(text[i - 1]) && char.IsDigit(text[i + 1]);
+
             result[i] =
-                lookup.TryGetValue(text[i], out char mapped)
+                !inNumber && lookup.TryGetValue(text[i], out char mapped)
                     ? mapped
                     : text[i];
         }
 
         return new string(result);
+    }
+
+    static (string From, string To) Signs(string from, string to)
+    {
+        const string english = "/?@#$^&", cyrillic = ".,\"№;:?";
+
+        return (from, to) switch
+        {
+            ("en", "ru" or "uk" or "ua") => (english, cyrillic),
+            ("ru" or "uk" or "ua", "en") => (cyrillic, english),
+            _ => ("", "")
+        };
     }
 
     /// <summary>The same key with Shift. Signs are as on the English keyboard, there they stand for letters.</summary>

@@ -80,15 +80,20 @@ public sealed class ConvertTests : IDisposable
         Assert.Equal(expectedTo, to);
     }
 
-    [Fact]
-    public void QuotesOfUkrainianTextStay()
+    [Theory]
+    [InlineData("ghbdtn? rfr ltkf&", "привет, как дела?")]
+    [InlineData("jy crfpfk^ @lf@/", "он сказал: \"да\".")]
+    [InlineData("ljv #5$ ldjh", "дом №5; двор")]
+    public void SignsAreConvertedByTheirKeysBothWays(string english, string russian)
     {
-        TranslITMap.TargetLayout = "en";
-        TranslITMap.Layouts = ["uk", "en"];
-        TranslITMap.Map = [.. TranslITMap.Map.Select(row => new[] { row[2], row[1] })];
-        Assert.Equal("\"Ghbdsn\"", TranslITMap.Convert("\"Привіт\"", out _));
-        TranslITMap.ResetToDefaultInMemory();
+        Assert.Equal(russian, TranslITMap.Convert(english, out _));
+        Assert.Equal(english, TranslITMap.Convert(russian, out _));
     }
+
+    [Theory]
+    [InlineData("wtyf 3,14 d 10:30/", "цена 3,14 в 10:30.")]
+    [InlineData("lfnf 22.12.2026", "дата 22.12.2026")]
+    public void NumbersStay(string input, string expected) => Assert.Equal(expected, TranslITMap.Convert(input, out _));
 
     [Theory]
     // Only characters from the winning source column are converted; others stay untouched.
