@@ -56,6 +56,24 @@ try {
     Check ((Get-ItemProperty $runKey).LayoutFixer -eq "`"$exe`"") 'it will start together with Windows'
     Check (Test-Path "$app\app\licenses\Onest-OFL.txt") 'the licence of the font is there'
 
+    # The work itself with the real keys: a copied text, Ctrl+Alt+F8, the corrected text in the clipboard.
+    $window = Start-Process $exe -PassThru
+    $null = $window.Handle
+    Wait-Window $window 'the first start shows the settings'
+    Set-Clipboard 'ghbdtn'
+    Add-Type -Namespace Test -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);'
+    foreach ($key in 0x11, 0x12, 0x77) { [Test.Keys]::keybd_event($key, 0, 0, [UIntPtr]::Zero) }
+    foreach ($key in 0x77, 0x12, 0x11) { [Test.Keys]::keybd_event($key, 0, 2, [UIntPtr]::Zero) }
+    $hello = -join [char[]](0x43F, 0x440, 0x438, 0x432, 0x435, 0x442)
+    foreach ($i in 1..40) { if ((Get-Clipboard -Raw) -ceq $hello) { break }; Start-Sleep -Milliseconds 250 }
+    Check ((Get-Clipboard -Raw) -ceq $hello) 'the key combination corrects the copied text'
+    Start-Sleep 6 # The hint plays to its end.
+    Check (-not $window.HasExited) 'the program works on after the hint'
+    $journal = Get-Content "$env:LOCALAPPDATA\LayoutFixer\events.jsonl" -Raw -Encoding UTF8
+    $journal | Out-Host
+    Check ($journal -match 'fix_layout' -and $journal -notmatch 'crash|ghbdtn' -and -not $journal.Contains($hello)) 'the journal knows about it, but not the text'
+    Leave $window 'it leaves when the installer asks'
+
     '{"HotkeyModifiers":6,"HotkeyVk":120}' | Set-Content "$demoData\settings.json" -Encoding ASCII
     'old' | Set-Content "$app\app\old-module.dll"
     $window = Start-Iris
