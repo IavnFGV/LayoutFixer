@@ -24,7 +24,7 @@ Where it cannot correct in place:
 - In programs that run as administrator Pocket Iris may be unable to type.
 - If a program adds text by itself, for example closes brackets, the second way may erase the wrong number of letters.
 
-The menu of the icon has a window **“Correct by hand”**: type on the left and see the corrected text on the right.
+A click on the icon near the clock opens the menu, a double click the window of the program. The menu has a window **“Correct by hand”**: type on the left and see the corrected text on the right.
 
 ![The window for correcting by hand](docs/images/en/text.png)
 
