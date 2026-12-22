@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ирис: значки, настройки и подсказка</title>
+<style>
+@font-face{font-family:Onest;src:url(/*FONT*/);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#EDEBE7;color:#171513;font:15px/22px Onest,'Segoe UI',sans-serif}
+main{max-width:1640px;margin:0 auto;padding:24px 20px 80px}h1{font-size:20px;line-height:27px;margin:0 0 4px}h2{font-size:17px;line-height:23px;margin:36px 0 4px}p{margin:0 0 12px;max-width:90ch}
+button,select{font:inherit;color:inherit;background:none;border:0;border-radius:9px;min-height:36px;padding:0 10px;cursor:pointer}canvas{display:block;flex:none}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent,#6A35C9);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,760px),1fr));gap:20px}
+.skin{color:var(--ink)}.win{background:var(--surface);border:1px solid var(--line);border-radius:14px;height:560px;display:grid;grid-template:52px 1fr/200px 1fr;overflow:hidden}
+.win header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);font-weight:600}.win header i{margin-left:auto;font-style:normal;font-weight:400;font-size:20px}
+nav{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column}nav button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 10px;line-height:20px}
+nav button:hover,.menu button:hover{background:var(--tint)}nav button[aria-current=true]{background:var(--line);font-weight:600}nav small{margin:auto 10px 8px;margin-left:10px;color:var(--muted);font-size:13px;line-height:17px}
+.page{padding:18px 22px;overflow:auto}.page h3{font-size:20px;line-height:27px;margin:0 0 6px;font-weight:600}.page h4{font-size:15px;margin:18px 0 4px;font-weight:600}.page p{color:var(--muted);font-size:13px;line-height:17px;margin:0 0 8px}
+.field{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:8px 12px;width:240px}.check{display:flex;gap:10px;align-items:center;margin:8px 0}.check b{width:20px;height:20px;border-radius:5px;border:2px solid var(--muted);flex:none;font-size:14px;line-height:16px;text-align:center;color:transparent}.check.on b{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.pick{display:flex;flex-wrap:wrap;gap:4px}.pick span{padding:9px 12px;border-radius:9px}.pick .on{background:var(--line);font-weight:600}
+.primary{background:var(--accent);color:var(--surface);min-height:44px;padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,58px);gap:6px;text-align:center}.grid span{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:6px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.menu{width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}.menu .name{display:flex;gap:8px;align-items:center;font-weight:600;padding:4px 6px}.menu .state{background:var(--raised);border-radius:9px;padding:8px 12px;margin:4px 0;font-weight:600}.menu .state small{display:block;font-weight:400;color:var(--muted);font-size:13px}.menu button{display:flex;width:100%;gap:8px;align-items:center;text-align:left}.menu hr{border:0;border-top:1px solid var(--line)}
+figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}figure canvas{margin:0 auto 6px}.sizes{display:grid;grid-template-columns:repeat(5,auto);gap:16px 24px;align-items:end;justify-content:start}
+.group{margin-top:28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}.card{background:#FBFAF8;border:2px solid #17151318;border-radius:14px;padding:12px;text-align:left;display:block;width:100%}.card[aria-pressed=true]{border-color:#6A35C9}.card>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.card .panel{display:flex;gap:12px;align-items:center;justify-content:center;padding:14px 8px;flex-wrap:wrap}
+.hints{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+</style></head><body><main>
+<h1>Ирис: варианты значков и подсказки</h1>
+<p>Выберите А, Б или В: выбранное сразу встаёт в окно и меню ниже. Под мышью значок собирается в ирис. Программа ещё не изменена.</p>
+<div id="choices"></div>
+<h2>Подсказка</h2><p>Во всех трёх вариантах ирис остаётся цветком и не складывается в бутон. <button id="again" style="background:#6A35C9;color:#fff">Показать ещё раз</button> <button id="slow">Медленнее</button></p><div class="two" id="hints"></div>
+<h2>Как это будет в окне</h2><p>Разделы нажимаются. «Набранное» и «Вид» теперь отдельные разделы, как в Стенографе. Значок «Вид» взят оттуда, остальные общие из Палисадника.</p><div class="two" id="windows"></div>
+<h2>Как это будет в меню у часов</h2><p>Нажмите на строку с ухом: память включится и выключится.</p><div class="two" id="menus"></div>
+</main>
+<script>/*DATA*/</script><script>/*RAYS*/</script>
+<script>
+'use strict';
+const OWN=/*ICONS*/, D=DATA, F=D.flowers.iris, PAIR=D.colors.pairs.find(p=>p.id==='iris'), T=n=>D.timings[n].seconds;
+const circle=(n,r)=>Array.from({length:n},(_,i)=>[i,i+1].map(k=>[r*Math.sin(2*Math.PI*k/n),-r*Math.cos(2*Math.PI*k/n)]));
+const chain=p=>p.slice(1).map((q,i)=>[p[i],q]);
+OWN.push({id:'view',name:'Вид',dash:.03,lines:[...circle(16,.44),...chain([[0,-.44],[.12,-.3],[.18,-.15],[.2,0],[.18,.15],[.12,.3],[0,.44]]),[[-.42,-.42],[-.55,-.55]],[[-.42,.42],[-.55,.55]]].map(points=>({points})).concat({points:[[-.6,0],[-.8,0]],hero:true})}); // Look of Steno
+const chosen={listen:'a',fix:'a',table:'a',select:'a'},kind={listen:'listen',deaf:'listen',fix:'fix',table:'table'};
+const full=id=>kind[id]?id+'-'+chosen[kind[id]]:id;
+const ICON=id=>OWN.find(i=>i.id===id)??D.icons.icons.find(i=>i.id===id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,p)=>a+(b-a)*p,smooth=t=>(t=clamp(t),t*t*(3-2*t)),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),tone=(a,b,p)=>a.map((v,i)=>mix(v,b[i],clamp(p)));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function order(home,shape){const h1=home.findIndex(r=>r.hero),h2=shape.findIndex(r=>r.hero),rows=home.map((_,i)=>i).filter(i=>i!==h1),cols=shape.map((_,i)=>i).filter(i=>i!==h2),n=rows.length;if(n!==cols.length)throw Error('ray counts '+n+' '+cols.length);
+ const cost=(i,k)=>(home[rows[i]].x-shape[cols[k]].x)**2+(home[rows[i]].y-shape[cols[k]].y)**2,u=Array(n+1).fill(0),v=Array(n+1).fill(0),owner=Array(n+1).fill(0),way=Array(n+1).fill(0);
+ for(let i=1;i<=n;i++){owner[0]=i;let c=0;const least=Array(n+1).fill(Infinity),used=Array(n+1).fill(false);do{used[c]=true;let row=owner[c],next=0,d=Infinity;for(let j=1;j<=n;j++)if(!used[j]){const q=cost(row-1,j-1)-u[row]-v[j];if(q<least[j]){least[j]=q;way[j]=c}if(least[j]<d){d=least[j];next=j}}for(let j=0;j<=n;j++)if(used[j]){u[owner[j]]+=d;v[j]-=d}else least[j]-=d;c=next}while(owner[c]);for(;c;c=way[c])owner[c]=owner[way[c]]}
+ const out=[];out[h1]=shape[h2];for(let j=1;j<=n;j++)out[rows[owner[j]-1]]=shape[cols[j-1]];return out}
+const RING=flowerRays(F,48),SHAPES={};const shape=name=>shapeOf(full(name)),shapeOf=id=>SHAPES[id]??=order(RING,iconRays(D.icons,ICON(id)));
+const themes=[false,true].map(dark=>{const t=D.colors.themes[dark?'dark':'light'],c=PAIR[dark?'dark':'light'],[a,b]=PAIR.startsWith==='others'?[c.others,c.accent]:[c.accent,c.others];return{dark,t,c,ink:rgb(t.ink),a:rgb(a),b:rgb(b),hero:rgb(F.heroColor[dark?'dark':'light'])}});
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k.startsWith('on')?e.addEventListener(k.slice(2),v):e.setAttribute(k,v);e.append(...kids);return e};
+function canvas(w,h){const c=el('canvas',{'aria-hidden':'true'}),k=devicePixelRatio||1;c.width=Math.round(w*k);c.height=Math.round(h*k);c.style.width=w+'px';c.style.height=h+'px';c.g=c.getContext('2d');c.g.scale(k,k);c.w=w;c.h=h;return c}
+function paint(g,rays,cx,cy,unit,th,fill){g.lineCap='round';for(const r of[...rays.filter(r=>!r.hero),...rays.filter(r=>r.hero)]){const c=Math.cos(r.angle),s=Math.sin(r.angle),color=tone(th.ink,r.hero?th.hero:tone(th.a,th.b,(r.x+1)/2),fill);
+ g.strokeStyle=`rgb(${color.map(Math.round)})`;g.lineWidth=Math.max(1.5-.5*fill,r.width*unit);g.beginPath();g.moveTo(cx+(r.x-c*r.half)*unit,cy+(r.y-s*r.half)*unit);g.quadraticCurveTo(cx+(r.x-2*r.bend*s)*unit,cy+(r.y+2*r.bend*c)*unit,cx+(r.x+c*r.half)*unit,cy+(r.y+s*r.half)*unit);g.stroke()}}
+const actors=new Set();let last=0,asked=false;const wake=a=>{actors.add(a);if(!asked){asked=true;last=performance.now();requestAnimationFrame(loop)}};function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;for(const a of[...actors])if(!a(dt))actors.delete(a);actors.size?requestAnimationFrame(loop):asked=false}
+const live=[];
+function icon(id,size,th,owner,chosen=()=>false){const c=canvas(size,size);let p=0,over=false;const pad=size*.44;
+ c.show=n=>{id=n;draw()};const goal=()=>over||chosen()?1:0;function draw(){const e=smooth(p),k=mix(1,.86,e);c.g.clearRect(0,0,size,size);const s=shape(id);paint(c.g,e<=0?s:e>=1?RING:s.map((r,i)=>({...rayBlend(r,RING[i],e),hero:RING[i].hero})),size/2,size/2,pad*k,th,e)}
+ const step=dt=>{const g=goal();if(still)p=g;p=g>p?Math.min(1,p+dt/T('hover')):Math.max(0,p-dt/T('hover'));draw();return p!==g};c.refresh=()=>{draw();wake(step)};live.push(c);const o=owner??c;o.addEventListener('mouseenter',()=>{over=true;wake(step)});o.addEventListener('mouseleave',()=>{over=false;wake(step)});p=goal();draw();return c}
+function flower(size,th,count=48){const c=canvas(size,size);paint(c.g,flowerRays(F,count),size/2,size/2,size*.38,th,1);return c}
+function skin(e,th){e.classList.add('skin');e.style.cssText+=`;--surface:${th.t.surface.slice(0,7)};--raised:${th.t.raised};--ink:${th.t.ink};--muted:${th.t.muted};--line:${th.t.line};--accent:${th.c.accent};--tint:${th.c.accent}1c`;return e}
+const html=s=>{const e=el('div');e.innerHTML=s;return e},check=(t,on)=>`<div class="check ${on?'on':''}"><b>✓</b>${t}</div>`,pick=(a,n)=>`<div class="pick">${a.map((x,i)=>`<span class="${i===n?'on':''}">${x}</span>`).join('')}</div>`;
+const PAGES=[['fix','Исправление',`<h3>Исправление</h3><h4>Сочетание клавиш</h4><p>Выделите текст и нажмите сочетание. Скопированный текст тоже исправится, если вы согласитесь.</p><div class="field">Ctrl+Alt+F8</div><h4>Работа</h4>${check('Показывать исправленное слово рядом с текстом',1)}${check('Запускать вместе с Windows',1)}`],
+['listen','Набранное',`<h3>Набранное</h3>${check('Запоминать набранное и исправлять его без выделения',1)}<p>Помню до 200 последних знаков, только в памяти. Забываю после Enter, щелчка мышью, стрелок и смены окна. Пароль тоже побудет в памяти до Enter.</p><h4>Сколько помнить</h4>${pick(['50 знаков','100 знаков','200 знаков','500 знаков'],2)}`],
+['table','Таблица букв',`<h3>Таблица букв</h3><p>В строке буквы одной клавиши в разных раскладках. По этой таблице Ирис исправляет текст.</p><div class="grid"><b>ru</b><b>en</b><b>uk</b>${['й q й','ц w ц','у e у','к r к','е t е'].map(r=>r.split(' ').map(x=>`<span>${x}</span>`).join('')).join('')}</div>`],
+['view','Вид',`<h3>Вид</h3><h4>Тема</h4>${pick(['Как в Windows','Светлый','Тёмный'],0)}<h4>Язык</h4>${pick(['Как в Windows','Русский','English'],0)}<h4>Движение</h4>${check('Анимация',1)}`],
+['update','Обновление',`<h3>Обновление</h3><p>Версия 0.7.0, сборка 3</p><button class="primary">Проверить обновления</button>`],
+['write','Написать разработчику',`<h3>Написать разработчику</h3><p>Сообщение уходит только по кнопке. Перед отправкой видно всё его содержимое.</p><div class="field" style="width:100%;height:120px">Что случилось?</div>`],
+['about','О программе',`<h3>О программе</h3><p>Ирис исправляет раскладку: «ghbdtn» становится «привет».</p>`]];
+for(const th of themes){let at=1;const items=[],page=el('div',{class:'page'}),nav=el('nav');PAGES.forEach(([id,name],i)=>{const b=el('button',{onclick:()=>{at=i;turn()}});const c=icon(id,22,th,b,()=>chosen.select==='a'&&at===i);b.append(c,el('span',{},name));items.push([b,c]);nav.append(b)});nav.append(el('small',{},'Версия 0.7.0, сборка 3'));
+ function turn(){items.forEach(([b,c],i)=>{b.setAttribute('aria-current',i===at);c.refresh()});page.replaceChildren(html(PAGES[at][2]))}turn();
+ document.getElementById('windows').append(skin(el('div',{class:'win'},el('header',{},flower(34,th),'Ирис',el('i',{},'×')),nav,page),th))}
+for(const th of themes){const box=el('div',{class:'row'});for(const start of[false,true]){let on=start;const state=el('div',{class:'state'}),ear=el('button',{onclick:()=>{on=!on;fill()}}),word=el('span'),pic=icon(on?'deaf':'listen',26,th,ear);ear.append(pic,word);
+  function fill(){state.innerHTML=on?'Наберите или выделите текст и нажмите Ctrl+Alt+F8<small>Помню набранное: до 200 знаков</small>':'Выделите текст и нажмите Ctrl+Alt+F8';word.textContent=on?'Не запоминать набранное':'Запоминать набранное…';pic.show(on?'deaf':'listen')}fill();
+  const line=(id,name)=>{const b=el('button');b.append(icon(id,26,th,b),name);return b};box.append(el('div',{class:'menu'},el('div',{class:'name'},flower(26,th),'Ирис'),state,line('rename','Исправить вручную'),ear,line('settings','Настройки'),el('hr'),el('button',{},'Выйти')))}
+ document.getElementById('menus').append(skin(el('div',{class:'panel'},box),th))}
+const GROUPS=[['listen','Ухо: «Запоминать набранное»','Слева слушает, справа «не запоминать».',[['a','Ухо и щелчки, выключено – перечёркнуто'],['b','Ухо и клавиша, выключено – перечёркнуто'],['c','Ухо и волны, выключено – крестик вместо звука']]],
+['fix','Раздел «Исправление»','',[['a','Клавиатура'],['b','Текстовый курсор и обмен'],['c','Строка и галочка']]],['table','Раздел «Таблица букв»','',[['a','Клавиша с буквой'],['b','Таблица'],['c','Две клавиши']]],
+['select','Значок у выбранного раздела','',[['a','Становится ирисом, как в Стенографе'],['b','Остаётся собой, ирис только под мышью']]]];
+for(const[key,title,note,list]of GROUPS){const cards=el('div',{class:'cards'}),buttons=[];for(const[v,name]of list){const b=el('button',{class:'card',onclick:()=>{chosen[key]=v;mark();live.forEach(c=>c.refresh())}}),two=el('div');b.append(`${'АБВ'['abc'.indexOf(v)]}. ${name}`,two);
+ for(const th of themes){const p=skin(el('div',{class:'panel'}),th);if(key==='select'){const line=el('span',{style:'display:flex;gap:8px;align-items:center;font-weight:600;padding:6px 10px;border-radius:9px;background:var(--line)'});line.append(v==='a'?flower(22,th):icon('listen',22,th),'Набранное');p.append(line)}
+  else for(const id of key==='listen'?['listen','deaf']:[key])for(const s of[22,64])p.append(icon(id+'-'+v,s,th,b));two.append(p)}
+ buttons.push([v,b]);cards.append(b)}
+ const mark=()=>buttons.forEach(([v,b])=>b.setAttribute('aria-pressed',chosen[key]===v));mark();document.getElementById('choices').append(el('div',{class:'group'},el('h2',{},title),el('p',{},note),cards))}
+let rate=1;const plays=[];
+function hint(th,way,fixed){const c=canvas(236,80),W=230,H=74,cx=40,cy=H/2+3,R=20,rays=flowerRays(F,48),h=rays.find(r=>r.hero),body=rays.filter(r=>!r.hero),X=74,Y=28;let t=fixed??99;const A='ghbdtn',B='привет';
+ const TM=[T('flight'),T('hero-run'),T('flight'),T('shake')],full=TM.reduce((a,b)=>a+b);
+ function draw(){const g=c.g;g.clearRect(0,0,c.w,c.h);g.save();g.translate(3,3);g.beginPath();g.roundRect(0,0,W,H,10);g.fillStyle=th.t.raised;g.fill();g.strokeStyle=th.t.line;g.lineWidth=1;g.stroke();g.font='16px Onest';g.textBaseline='middle';
+  const [f,r,b]=TM,home=[cx+h.x*R,cy+h.y*R,h.half*R],w=s=>g.measureText(s).width,done=smooth((t-f)/r),n=done*B.length,k=Math.min(B.length,Math.floor(n)),cut=k<B.length?mix(w(B.slice(0,k)),w(B.slice(0,k+1)),n-k):w(B),cur=[X+cut,Y,9];
+  const go=t<f?smooth(t/f):t<f+r?1:1-smooth((t-f-r)/b),swing=t>f+r+b&&t<full?(q=>6*(1-q)**2*Math.sin(5*Math.PI*q)*Math.PI/180)((t-f-r-b)/TM[3]):0;
+  const lean=way==='b'&&t<f+r+b?.13*Math.sin(2*Math.PI*clamp(t/(f+r+b))):0;paint(g,swing||lean?flowerRays(F,48,{open:1,swing,lean}).filter(q=>!q.hero):body,cx,cy,R,th,1);
+  if(way==='c'){const e=t<full?.5+.5*Math.cos(t*2*Math.PI/.8):1;g.strokeStyle=`rgb(${th.hero})`;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(home[0],home[1]-home[2]*mix(.35,1,e));g.lineTo(home[0],home[1]+home[2]*mix(.35,1,e));g.stroke()}
+  const part=(s,x,from,to)=>{if(to<=from)return;g.save();g.beginPath();g.rect(from,0,to-from,H);g.clip();g.fillStyle=th.t.ink;g.fillText(s,x,Y);g.restore()};part(B,X,0,X+cut);part(A.slice(k),X+w(B.slice(0,k)),X+cut,W);
+  g.fillStyle=th.t.muted;g.font='13px Onest';g.fillText('Исправлено',X,52);if(way==='c'){if(t>f+r+.15)return g.restore();g.globalAlpha=clamp(t/.15)*clamp((f+r+.15-t)/.15)}const q=way==='c'?(t<f?[X,Y,9]:cur):home.map((v,i)=>mix(v,cur[i],go));g.strokeStyle=`rgb(${th.hero})`;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(q[0],q[1]-q[2]);g.lineTo(q[0],q[1]+q[2]);g.stroke();g.restore()}
+ if(fixed===undefined)plays.push(()=>{t=still?99:0;wake(dt=>{t+=dt*rate;draw();return t<full})});document.fonts.ready.then(draw);draw();return c}
+for(const th of themes){const g=el('div',{class:'hints'});for(const[way,n]of[['a','А. Серединка вылетает и возвращается'],['b','Б. То же, и лепестки тянутся за ней'],['c','В. Цветок на месте, по слову идёт отдельный курсор']]){const f=el('figure');f.append(hint(th,way),el('div',{},n),hint(th,way,1.04));g.append(f)}document.getElementById('hints').append(skin(el('div',{class:'panel'},g),th))}
+document.getElementById('again').onclick=()=>plays.forEach(p=>p());document.getElementById('slow').onclick=e=>{rate=rate===1?.25:1;e.target.textContent=rate===1?'Медленнее':'Обычная скорость';plays.forEach(p=>p())};document.fonts.ready.then(()=>plays.forEach(p=>p()));
+</script></body></html>
