@@ -21,6 +21,10 @@ internal sealed record InputLine(string Text, int From, int To, int Caret)
     }
 
     internal string Selected => Text[From..To];
+
+    /// <summary>Spaces at the end are seen only while the cursor is after them, so they do not count.</summary>
+    internal bool Holds(string text) => Text.TrimEnd() == text.TrimEnd();
+
     internal string Without => Text[..From] + Text[To..];
 
     /// <summary>The only row between two rules. A text of several rows is not touched.</summary>
@@ -41,7 +45,6 @@ internal sealed record InputLine(string Text, int From, int To, int Caret)
 internal static class ClaudeCode
 {
     private const int SelectionColor = 0x7F4C19; // #194C7F, Windows keeps blue first.
-    private static readonly TimeSpan Redraw = TimeSpan.FromSeconds(1.5);
 
     private sealed record Row(TextPatternRange Range, string Text, int From, int To);
 
@@ -60,21 +63,27 @@ internal static class ClaudeCode
     }
 
     /// <summary>Every step is checked on the screen before the next one.</summary>
-    private static async Task<bool> Replace(TextPattern terminal, InputLine line, string text)
+    private static async Task<string?> Replace(TextPattern terminal, InputLine line, string text)
     {
-        if (Now() is not { } now || now.Text != line.Text) return false;
-        var steps = line.To - now.Caret;
-        if (steps != 0 && !Typing.Press(steps > 0 ? Typing.Right : Typing.Left, Math.Abs(steps))) return false;
-        if (!await Seen(state => state.Caret == line.To && state.Text == line.Text)) return false;
-        if (!Typing.Press(Typing.Backspace, line.To - line.From)) return false;
-        if (!await Seen(state => state.Caret == line.From && state.Text.TrimEnd() == line.Without.TrimEnd())) return false;
-        return Typing.Type(text);
+        // The first key after a selection may only take the selection away, so the cursor gets three tries.
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            if (Now() is not { } now || !now.Holds(line.Text)) return "TextChanged";
+            var steps = line.To - now.Caret;
+            if (steps == 0) break;
+            if (!Typing.Press(steps > 0 ? Typing.Right : Typing.Left, Math.Abs(steps))) return "NotTyped";
+            await Seen(state => state.Caret == line.To, 0.6);
+        }
+        if (Now() is not { } ready || ready.Caret != line.To || !ready.Holds(line.Text)) return "CursorNotMoved";
+        if (!Typing.Press(Typing.Backspace, line.To - line.From)) return "NotTyped";
+        if (!await Seen(state => state.Caret == line.From && state.Holds(line.Without), 1.5)) return "NotErased";
+        return Typing.Type(text) ? null : "NotTyped";
 
         InputLine? Now() => Input(terminal, Rows(terminal, colors: false));
 
-        async Task<bool> Seen(Func<InputLine, bool> right)
+        async Task<bool> Seen(Func<InputLine, bool> right, double seconds)
         {
-            for (var end = DateTime.UtcNow + Redraw; DateTime.UtcNow < end; await Task.Delay(30))
+            for (var end = DateTime.UtcNow.AddSeconds(seconds); DateTime.UtcNow < end; await Task.Delay(30))
                 if (Now() is { } state && right(state)) return true;
             return false;
         }

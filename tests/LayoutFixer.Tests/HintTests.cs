@@ -110,6 +110,11 @@ public sealed class HintTests
         var middle = new LayoutFixer.Windows32.InputLine("❯ one ghbdtn two", 6, 13, 16).Trimmed()!;
         Assert.Equal(("ghbdtn", "❯ one  two"), (middle.Selected, middle.Without));
         Assert.Null(new LayoutFixer.Windows32.InputLine("❯ one", 5, 28, 5).Trimmed());
+        // The cursor goes back over the last space, then the space is not seen any more.
+        var spaced = new LayoutFixer.Windows32.InputLine("❯ ghbdtn ", 2, 9, 9).Trimmed()!;
+        Assert.Equal(8, spaced.To);
+        Assert.True(new LayoutFixer.Windows32.InputLine("❯ ghbdtn", 0, 0, 8).Holds(spaced.Text));
+        Assert.False(new LayoutFixer.Windows32.InputLine("❯ ghbdt", 0, 0, 7).Holds(spaced.Text));
         Assert.Null(new LayoutFixer.Windows32.InputLine("❯ one", 0, 2, 5).Trimmed());
     }
 

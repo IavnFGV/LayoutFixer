@@ -6,8 +6,8 @@ using System.Windows.Automation.Text;
 namespace LayoutFixer.Windows32;
 
 /// <param name="Place">In pixels of the screen; null when the program does not tell.</param>
-/// <param name="Replace">Puts a new text there without the clipboard, false when it did not work. Null when it cannot be done here.</param>
-internal sealed record Selection(string Text, Rect? Place, Func<string, Task<bool>>? Replace);
+/// <param name="Replace">Puts a new text there without the clipboard and tells what went wrong, null when nothing. Itself null when it cannot be done here.</param>
+internal sealed record Selection(string Text, Rect? Place, Func<string, Task<string?>>? Replace);
 
 /// <summary>What is selected in the program in front. Windows asks that program, the clipboard is not touched. Many programs do not tell.</summary>
 internal static class SelectedText
@@ -38,7 +38,7 @@ internal static class SelectedText
         if (string.IsNullOrWhiteSpace(text) || text.Length > Longest) return null;
         var lines = range.GetBoundingRectangles().Where(line => line is { Width: > 1, Height: > 1 }).ToArray();
         return new(text, lines.Length == 0 ? null : lines.Aggregate(Rect.Union), 
-            Editable(field, range) && Typing.Plain(text) ? corrected => Task.FromResult(Typing.Type(corrected)) : null);
+            Editable(field, range) && Typing.Plain(text) ? corrected => Task.FromResult(Typing.Type(corrected) ? null : "NotTyped") : null);
     }
 
     /// <summary>Only when the program says so: on a web page typed letters would be commands.</summary>

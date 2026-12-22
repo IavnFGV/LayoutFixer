@@ -10,12 +10,12 @@ internal static class Corrector
 {
     /// <summary>Over the selected text. The clipboard stays as it was.</summary>
     /// <param name="window">Where the text was selected: nothing is typed into another one.</param>
-    internal static async Task<Correction> InPlace(string text, Func<string, Task<bool>> replace, IntPtr window)
+    internal static async Task<Correction> InPlace(string text, Func<string, Task<string?>> replace, IntPtr window)
     {
         var corrected = TranslITMap.Convert(text, out var layout);
         if (!await Typing.KeysReleased(TimeSpan.FromSeconds(2))) return new(text, null, layout, "KeysHeld");
         if (KeyboardLayout.GetForegroundWindow() != window) return new(text, null, layout, "OtherWindow");
-        if (!await replace(corrected)) return new(text, null, layout, "NotTyped");
+        if (await replace(corrected) is { } problem) return new(text, null, layout, problem);
         return new(text, corrected, layout, KeyboardLayout.SwitchTo(layout));
     }
 
