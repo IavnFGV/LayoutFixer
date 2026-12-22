@@ -53,10 +53,10 @@ internal sealed class HintScene
     }
 
     /// <summary>Enter agrees. Esc, another press of the combination or no answer changes nothing.</summary>
-    internal void Ask(string question, Point mouse, Action agree)
+    internal void Ask(string question, Point mouse, Action agree, double seconds = Asking)
     {
         Say(question, mouse);
-        if (Visible) (life, agreed) = (Asking, agree);
+        if (Visible) (life, agreed) = (seconds, agree);
     }
 
     /// <summary>Enter or Esc.</summary>

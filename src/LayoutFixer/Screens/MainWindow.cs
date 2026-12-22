@@ -14,6 +14,7 @@ internal sealed class MainWindow : PalisadnikWindow
     private readonly App app;
     private readonly ListBox sections = new();
     private readonly Grid pages = new() { Margin = new Thickness(22, 18, 14, 18) };
+    private CheckBox listening = null!;
     private readonly UpdatePage updates = new();
     private readonly Ellipse dot = new() { Width = 8, Height = 8, Margin = new Thickness(8, 0, 0, 0) };
 
@@ -59,6 +60,9 @@ internal sealed class MainWindow : PalisadnikWindow
         Content = all;
         Section = 0;
     }
+
+    /// <summary>It may be turned on and off in the menu near the clock too.</summary>
+    internal void ShowListening() => listening.IsChecked = app.Settings.Listen;
 
     internal int Count => pages.Children.Count;
     internal int Section { get => sections.SelectedIndex; set => sections.SelectedIndex = value; }
@@ -123,6 +127,17 @@ internal sealed class MainWindow : PalisadnikWindow
         start.Checked += (_, _) => Start();
         start.Unchecked += (_, _) => Start();
         Activated += (_, _) => { if (app.Demo) return; changing = true; start.IsChecked = StartupRegistration.IsEnabled(); changing = false; };
+        listening = Check(Speech.Of("Запоминать набранное и исправлять его без выделения", "Remember what I type and correct it without selecting"), settings.Listen, on => { if (settings.Listen != on) app.Listen(on); });
+        Note(App.AboutListening(settings.ListenLength));
+        var about = (TextBlock)panel.Children[^1];
+        about.Margin = new Thickness(28, 0, 0, 2);
+        Choices("Lengths", [.. AppSettings.ListenLengths.Select(length => (length, Speech.Of($"{length} знаков", $"{length} letters")))], settings.ListenLength, length =>
+        {
+            settings.ListenLength = length;
+            about.Text = App.AboutListening(length);
+            app.Listen();
+            app.Fill();
+        });
         Check(Speech.Of("Показывать исправленное слово рядом с текстом", "Show the corrected word near the text"), settings.ShowHint, on => settings.ShowHint = on);
         Check(Speech.Of("Анимация", "Animation"), settings.Animation, on => Animations.User = settings.Animation = on);
         Old();
@@ -173,7 +188,7 @@ internal sealed class MainWindow : PalisadnikWindow
             return check;
         }
 
-        void Choices<T>(string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct, Enum
+        void Choices<T>(string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct
         {
             var row = new WrapPanel();
             foreach (var (value, name) in all)

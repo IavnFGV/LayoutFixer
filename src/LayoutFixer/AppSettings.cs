@@ -12,6 +12,10 @@ public sealed class AppSettings
     public int HotkeyModifiers { get; set; } = Control | Alt;
     public int HotkeyVk { get; set; } = 0x77; // F8
     public bool ShowHint { get; set; } = true;
+    /// <summary>Remember what is typed. Only when the user has turned it on.</summary>
+    public bool Listen { get; set; }
+    public int ListenLength { get; set; } = 200;
+    internal static readonly int[] ListenLengths = [50, 100, 200, 500];
     public bool Animation { get; set; } = true;
     public string Theme { get; set; } = "System";
     public string Language { get; set; } = "System";

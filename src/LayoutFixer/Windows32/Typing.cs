@@ -5,8 +5,7 @@ namespace LayoutFixer.Windows32;
 /// <summary>Types a text as if from the keyboard, in any layout. It takes the place of the selected one.</summary>
 internal static class Typing
 {
-    private const uint KeyboardInput = 1, KeyUp = 2, Unicode = 4, Extended = 1;
-    internal const ushort Backspace = 0x08, Left = 0x25, Right = 0x27;
+    private const uint KeyboardInput = 1, KeyUp = 2, Unicode = 4;
 
     /// <summary>The user still holds the combination: letters typed now would be commands.</summary>
     internal static async Task<bool> KeysReleased(TimeSpan patience)
@@ -21,29 +20,23 @@ internal static class Typing
     }
 
     /// <returns>False when Windows did not take it, for example the program runs as administrator.</returns>
-    internal static bool Type(string text)
+    /// <param name="erase">How many letters before the cursor go away first.</param>
+    internal static bool Type(string text, int erase = 0)
     {
-        return Send(text.SelectMany(letter => new[] { Key(letter, 0), Key(letter, KeyUp) }));
-    }
-
-    internal static bool Press(ushort key, int times)
-    {
-        var kind = key == Backspace ? 0 : Extended;
-        return Send(Enumerable.Repeat(new[] { new Input { Kind = KeyboardInput, Code = key, Flags = kind }, new Input { Kind = KeyboardInput, Code = key, Flags = kind | KeyUp } }, times).SelectMany(pair => pair));
-    }
-
-    private static bool Send(IEnumerable<Input> all)
-    {
-        var keys = all.ToArray();
+        // One call: nothing the user presses gets in between.
+        var keys = Enumerable.Range(0, 2 * erase).Select(i => new Input { Kind = KeyboardInput, Code = 0x08, Flags = i % 2 == 0 ? 0 : KeyUp, Extra = Listener.Own })
+            .Concat(text.SelectMany(letter => new[] { Key(letter, 0), Key(letter, KeyUp) })).ToArray();
         return SendInput((uint)keys.Length, keys, Marshal.SizeOf<Input>()) == keys.Length;
     }
 
     /// <summary>A line break or a tab would press a button or send a message somewhere.</summary>
     internal static bool Plain(string text) => !text.Any(char.IsControl);
 
-    private static Input Key(char letter, uint flags) => new() { Kind = KeyboardInput, Scan = letter, Flags = Unicode | flags };
+    private static Input Key(char letter, uint flags) => new() { Kind = KeyboardInput, Scan = letter, Flags = Unicode | flags, Extra = Listener.Own };
 
-    private static bool Held() => new[] { 0x10, 0x11, 0x12, 0x5B, 0x5C }.Any(key => GetAsyncKeyState(key) < 0); // Shift, Ctrl, Alt, Win.
+    private static bool Held() => new[] { 0x10, 0x11, 0x12, 0x5B, 0x5C }.Any(Down); // Shift, Ctrl, Alt, Win.
+
+    internal static bool Down(int key) => GetAsyncKeyState(key) < 0;
 
     // The keyboard part of INPUT on 64-bit Windows; the rest of its 40 bytes is for the mouse.
     [StructLayout(LayoutKind.Explicit, Size = 40)]
@@ -53,6 +46,7 @@ internal static class Typing
         [FieldOffset(8)] internal ushort Code;
         [FieldOffset(10)] internal ushort Scan;
         [FieldOffset(12)] internal uint Flags;
+        [FieldOffset(24)] internal nint Extra;
     }
 
     [DllImport("user32.dll")] private static extern uint SendInput(uint count, Input[] keys, int size);

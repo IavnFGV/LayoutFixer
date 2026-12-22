@@ -92,31 +92,5 @@ public sealed class HintTests
         Assert.False(LayoutFixer.Windows32.Typing.Plain("a\tb"));
     }
 
-    private const string Rule = "──────────";
-
-    [Fact]
-    public void InputOfClaudeCodeIsTheRowBetweenRules()
-    {
-        Assert.Equal(3, LayoutFixer.Windows32.InputLine.Row(["❯ old question", "answer", Rule, "❯ ghbdtn", Rule, "  help"]));
-        Assert.Null(LayoutFixer.Windows32.InputLine.Row([Rule, "❯ first row", "  second row", Rule]));
-        Assert.Null(LayoutFixer.Windows32.InputLine.Row(["❯ old question", "answer"]));
-    }
-
-    [Fact]
-    public void SelectionOfTheInputHasNoPromptAndNoEmptyPlace()
-    {
-        var all = new LayoutFixer.Windows32.InputLine("❯ one ghbdtn", 0, 28, 5).Trimmed()!;
-        Assert.Equal(("one ghbdtn", 2, 12, "❯ "), (all.Selected, all.From, all.To, all.Without));
-        var middle = new LayoutFixer.Windows32.InputLine("❯ one ghbdtn two", 6, 13, 16).Trimmed()!;
-        Assert.Equal(("ghbdtn", "❯ one  two"), (middle.Selected, middle.Without));
-        Assert.Null(new LayoutFixer.Windows32.InputLine("❯ one", 5, 28, 5).Trimmed());
-        // The cursor goes back over the last space, then the space is not seen any more.
-        var spaced = new LayoutFixer.Windows32.InputLine("❯ ghbdtn ", 2, 9, 9).Trimmed()!;
-        Assert.Equal(8, spaced.To);
-        Assert.True(new LayoutFixer.Windows32.InputLine("❯ ghbdtn", 0, 0, 8).Holds(spaced.Text));
-        Assert.False(new LayoutFixer.Windows32.InputLine("❯ ghbdt", 0, 0, 7).Holds(spaced.Text));
-        Assert.Null(new LayoutFixer.Windows32.InputLine("❯ one", 0, 2, 5).Trimmed());
-    }
-
     private static void Near(Heart a, Heart b) => Assert.True(Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Half - b.Half) + Math.Abs(a.Width - b.Width) < 1e-6, $"{a} {b}");
 }

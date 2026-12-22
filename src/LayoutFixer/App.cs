@@ -17,6 +17,7 @@ internal sealed class App(bool demo, bool updated) : Application
     private MainWindow? window;
     private TextWindow? text;
     private bool busy, closing;
+    private Listener? listener;
 
     internal AppSettings Settings { get; private set; } = new();
     internal Keyboard Keys { get; private set; } = null!;
@@ -52,6 +53,7 @@ internal sealed class App(bool demo, bool updated) : Application
 
         Keys = new Keyboard(Fix, hint.Dismiss);
         Register();
+        Listen();
         tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Of("Ирис: исправляет раскладку", "Pocket Iris: fixes the keyboard layout"));
         tray.MenuAsked += () => menu!.Toggle(tray.Bounds());
         Services.Checked += Fill;
@@ -88,16 +90,46 @@ internal sealed class App(bool demo, bool updated) : Application
     /// <summary>The demo leaves the keys to the real program.</summary>
     internal bool Register() => demo || Keys.Register(Settings.HotkeyModifiers, Settings.HotkeyVk);
 
+    /// <summary>Remembering begins, ends or gets another length, as the settings say.</summary>
+    internal void Listen()
+    {
+        if (demo || Still) return;
+        listener = Settings.Listen ? new Listener(Math.Clamp(Settings.ListenLength, 10, 1000), (held, key) => held == Settings.HotkeyModifiers && key == Settings.HotkeyVk) : null;
+        Keys.Listen(listener);
+    }
+
+    internal void Listen(bool on)
+    {
+        Settings.Listen = on;
+        Settings.Save();
+        Listen();
+        Fill();
+        window?.ShowListening();
+    }
+
+    internal static string AboutListening(int length) => Speech.Of(
+        $"Помню до {length} последних знаков, только в памяти. Забываю после Enter, щелчка мышью, стрелок и смены окна. Пароль тоже побудет в памяти до Enter.",
+        $"I remember up to {length} last letters, only in memory. I forget them after Enter, a click, arrows and another window. A password stays in memory until Enter too.");
+
+    private void AskToListen() => hint.Ask(
+        $"{Speech.Of("Запоминать, что вы набираете?", "Remember what you type?")}\n{AboutListening(Settings.ListenLength)}\n{Speech.Of("Enter – да, Esc – нет", "Enter – yes, Esc – no")}",
+        SelectedText.Mouse, () => Listen(true), seconds: 20);
+
     internal void Fill()
     {
         if (closing) return;
         menu?.CloseForGood();
         menu = new TrayMenu(Speech.Of("Ирис", "Pocket Iris")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
-        if (demo || Keys.Registered) menu.SetState(Speech.Of($"Скопируйте текст и нажмите {Settings.HotkeyDisplayName()}", $"Copy a text and press {Settings.HotkeyDisplayName()}"));
+        if (demo || Keys.Registered) menu.SetState(
+            Settings.Listen ? Speech.Of($"Наберите или выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Type or select a text and press {Settings.HotkeyDisplayName()}")
+                : Speech.Of($"Выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Select a text and press {Settings.HotkeyDisplayName()}"),
+            Settings.Listen ? Speech.Of($"Помню набранное: до {Settings.ListenLength} знаков", $"I remember what you type: up to {Settings.ListenLength} letters") : null);
         else menu.SetState(Speech.Of($"{Settings.HotkeyDisplayName()} занято", $"{Settings.HotkeyDisplayName()} is taken"), Speech.Of("Выберите другое сочетание в настройках", "Choose another combination in the settings"));
         menu.Items =
         [
             new(Speech.Of("Исправить вручную", "Correct by hand"), ShowText) { Icon = "rename" },
+            Settings.Listen ? new(Speech.Of("Не запоминать набранное", "Stop remembering what I type"), () => Listen(false)) { Icon = "stop" }
+                : new(Speech.Of("Запоминать набранное…", "Remember what I type…"), AskToListen) { Icon = "start" },
             new(Speech.Of("Настройки", "Settings"), ShowSettings) { Icon = "settings", Dot = Services.HasUpdate ? Speech.Of("есть новая версия", "there is a new version") : null },
             new(Speech.Of("Выйти", "Exit"), Shutdown) { Separated = true },
         ];
@@ -161,8 +193,23 @@ internal sealed class App(bool demo, bool updated) : Application
             // In our own window there is nothing to copy: it corrects at once.
             if (text != null && new WindowInteropHelper(text).Handle is var own && own != IntPtr.Zero && own == KeyboardLayout.GetForegroundWindow()) { text.Poke(); return; }
             var window = KeyboardLayout.GetForegroundWindow();
-            var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(1000));
+            var selected = await SelectedText.FindAsync(TimeSpan.FromMilliseconds(600));
             if (closing) return;
+            if (selected == SelectedText.Password)
+            {
+                listener?.Text.Forget();
+                hint.Say(Speech.Of("Это поле пароля, его я не трогаю.", "This is a password, I do not touch it."), mouse);
+                return;
+            }
+            if (selected == null && listener is { } typed && !string.IsNullOrWhiteSpace(typed.Phrase))
+            {
+                var done = await Corrector.Typed(typed);
+                Services.Log(done);
+                if (closing) return;
+                if (done.Corrected == null) hint.Say(Speech.Of("Не получилось заменить набранное. Попробуйте ещё раз.", "Could not replace what you typed. Try again."), mouse);
+                else if (Settings.ShowHint) hint.Correct(done.Text!, done.Corrected, Speech.Of("Исправлено", "Corrected"), null, mouse, keys: false);
+                return;
+            }
             if (selected?.Replace is { } replace)
             {
                 var done = await Corrector.InPlace(selected.Text, replace, window);

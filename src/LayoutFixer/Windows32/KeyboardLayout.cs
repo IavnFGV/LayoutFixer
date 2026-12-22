@@ -51,6 +51,8 @@ internal static class KeyboardLayout
         }
     }
 
+    internal static IntPtr Of(IntPtr window) => GetKeyboardLayout(GetWindowThreadProcessId(window, IntPtr.Zero));
+
     internal static ushort? LanguageOf(string layout) => layout.Trim().ToLowerInvariant() switch
     {
         "en" => 0x0409,

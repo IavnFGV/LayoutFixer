@@ -6,12 +6,13 @@ namespace LayoutFixer.Windows32;
 /// <summary>The key combination of the program and, while a hint is shown, Enter and Esc.</summary>
 internal sealed class Keyboard : IDisposable
 {
-    private const int HotKeyMessage = 0x0312, LowLevel = 13, KeyDown = 0x0100, Enter = 0x0D, Escape = 0x1B, NoRepeat = 0x4000;
+    private const int HotKeyMessage = 0x0312, LowLevel = 13, KeyDown = 0x0100, AltKeyDown = 0x0104, RawInput = 0x00FF, Enter = 0x0D, Escape = 0x1B, NoRepeat = 0x4000;
     private readonly HwndSource source;
     private readonly HwndSourceHook receive; // The source holds it weakly.
     private readonly HookProc hook;          // And Windows does not hold it at all.
     private readonly Func<bool, bool> dismiss;
     private readonly IntPtr hooked;
+    private Listener? listener;
 
     /// <summary>Whether Windows gave the combination to us. Another program may have it.</summary>
     internal bool Registered { get; private set; }
@@ -24,6 +25,7 @@ internal sealed class Keyboard : IDisposable
         source.AddHook(receive = (IntPtr window, int message, IntPtr word, IntPtr data, ref bool handled) =>
         {
             if (message == HotKeyMessage) { handled = true; pressed(); }
+            if (message == RawInput && listener != null && MouseButton(data)) listener.Text.Forget(); // The cursor may stand elsewhere now.
             return IntPtr.Zero;
         });
         hook = Hook;
@@ -43,17 +45,45 @@ internal sealed class Keyboard : IDisposable
         Registered = false;
     }
 
-    private IntPtr Hook(int code, IntPtr word, IntPtr data) =>
-        code >= 0 && word == KeyDown && Marshal.ReadInt32(data) is Enter or Escape && dismiss(Marshal.ReadInt32(data) == Enter) ? 1 : CallNextHookEx(hooked, code, word, data);
+    /// <summary>Remembers what is typed, or with null stops it and forgets everything.</summary>
+    internal void Listen(Listener? listener)
+    {
+        this.listener?.Text.Forget();
+        this.listener = listener;
+        // Clicks come as messages, they do not wait for us as they would with a hook.
+        var mouse = new RawDevice { Page = 1, Usage = 2, Flags = listener != null ? 0x100u : 1u, Window = listener != null ? source.Handle : IntPtr.Zero };
+        RegisterRawInputDevices([mouse], 1, Marshal.SizeOf<RawDevice>());
+    }
+
+    private static bool MouseButton(IntPtr data)
+    {
+        var size = 48; // The header is 24 bytes, then the mouse; the buttons are 4 bytes further.
+        var input = new byte[size];
+        return GetRawInputData(data, 0x10000003, input, ref size, 24) > 0 && (input[28] & 0x55) != 0; // Any button goes down.
+    }
+
+    private IntPtr Hook(int code, IntPtr word, IntPtr data)
+    {
+        if (code >= 0 && word is KeyDown or AltKeyDown)
+        {
+            if (word == KeyDown && Marshal.ReadInt32(data) is Enter or Escape && dismiss(Marshal.ReadInt32(data) == Enter)) return 1;
+            listener?.Key(data);
+        }
+        return CallNextHookEx(hooked, code, word, data);
+    }
 
     public void Dispose()
     {
         Release();
+        if (listener != null) Listen(null);
         if (hooked != IntPtr.Zero) UnhookWindowsHookEx(hooked);
         source.Dispose();
     }
 
     private delegate IntPtr HookProc(int code, IntPtr word, IntPtr data);
+    private struct RawDevice { internal ushort Page, Usage; internal uint Flags; internal IntPtr Window; }
+    [DllImport("user32.dll")] private static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, int size);
+    [DllImport("user32.dll")] private static extern int GetRawInputData(IntPtr input, uint command, [Out] byte[] data, ref int size, int header);
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr window, int id, int modifiers, int key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr window, int id);
     [DllImport("user32.dll")] private static extern IntPtr SetWindowsHookEx(int id, HookProc proc, IntPtr module, uint thread);

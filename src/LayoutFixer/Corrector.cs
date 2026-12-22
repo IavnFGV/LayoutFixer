@@ -19,6 +19,18 @@ internal static class Corrector
         return new(text, corrected, layout, KeyboardLayout.SwitchTo(layout));
     }
 
+    /// <summary>What was typed last: it is erased and typed anew. Works in every program where Backspace erases one letter.</summary>
+    internal static async Task<Correction> Typed(Listener listener)
+    {
+        var (text, version) = (listener.Phrase, listener.Text.Version);
+        var corrected = TranslITMap.Convert(text, out var layout);
+        if (!await Typing.KeysReleased(TimeSpan.FromSeconds(2))) return new(text, null, layout, "KeysHeld");
+        if (listener.Text.Version != version || listener.Phrase != text) return new(text, null, layout, "TextChanged");
+        if (!Typing.Type(corrected, erase: text.Length)) return new(text, null, layout, "NotTyped");
+        listener.Text.Replace(corrected, layout == null ? (ushort)0 : KeyboardLayout.LanguageOf(layout) ?? 0);
+        return new(text, corrected, layout, KeyboardLayout.SwitchTo(layout));
+    }
+
     /// <summary>Into the clipboard, the user pastes it. Only after the user agreed: what was there is lost.</summary>
     internal static Correction ToClipboard(string text)
     {

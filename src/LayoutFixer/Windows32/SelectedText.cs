@@ -15,6 +15,9 @@ internal static class SelectedText
     private const int Longest = 10_000;
     private static int asking;
 
+    /// <summary>The user is in a field for a password: nothing is read and nothing is changed.</summary>
+    internal static readonly Selection Password = new("", null, null);
+
     /// <summary>Asks in the background: the other program may answer slowly or never.</summary>
     internal static async Task<Selection?> FindAsync(TimeSpan patience)
     {
@@ -31,13 +34,13 @@ internal static class SelectedText
     private static Selection? Find()
     {
         var field = AutomationElement.FocusedElement;
-        if (field.Current.IsPassword || !field.TryGetCurrentPattern(TextPattern.Pattern, out var pattern)) return null;
+        if (field.Current.IsPassword) return Password;
+        if (!field.TryGetCurrentPattern(TextPattern.Pattern, out var pattern)) return null;
         if (((TextPattern)pattern).GetSelection() is not [var range]) return null; // Several pieces at once cannot be typed over.
         var text = range.GetText(Longest + 1);
-        if (string.IsNullOrWhiteSpace(text) && field.Current.ClassName == "TermControl") return ClaudeCode.Find((TextPattern)pattern);
         if (string.IsNullOrWhiteSpace(text) || text.Length > Longest) return null;
         var lines = range.GetBoundingRectangles().Where(line => line is { Width: > 1, Height: > 1 }).ToArray();
-        return new(text, lines.Length == 0 ? null : lines.Aggregate(Rect.Union), 
+        return new(text, lines.Length == 0 ? null : lines.Aggregate(Rect.Union),
             Editable(field, range) && Typing.Plain(text) ? corrected => Task.FromResult(Typing.Type(corrected) ? null : "NotTyped") : null);
     }
 
