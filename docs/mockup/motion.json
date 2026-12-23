@@ -13,19 +13,18 @@
    {"id": "IH-7", "from": "ждёт", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
    {"id": "IH-8", "from": "распадается", "to": "дома", "cause": "S", "event": "motion.end"},
    {"id": "IH-9", "from": "распадается", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"} ] },
-  { "code": "SG", "states": ["дома", "складывается", "раскрывается", "качается"], "transitions": [
-   {"id": "SG-1", "from": "дома", "to": "складывается", "cause": "U", "event": "sign.on", "timing": "hover"},
-   {"id": "SG-2", "from": "складывается", "to": "раскрывается", "cause": "S", "event": "motion.end", "timing": "hover"},
-   {"id": "SG-3", "from": "раскрывается", "to": "качается", "cause": "S", "event": "motion.end", "timing": "shake"},
-   {"id": "SG-4", "from": "качается", "to": "дома", "cause": "S", "event": "motion.end"} ] },
-  { "code": "TI", "states": ["дома", "летит", "работает", "возвращается", "раскрывается"], "transitions": [
+  { "code": "SG", "states": ["дома", "живёт", "возвращается"], "transitions": [
+   {"id": "SG-1", "from": "дома", "to": "живёт", "cause": "U", "event": "sign.on", "timing": "header-life"},
+   {"id": "SG-2", "from": "живёт", "to": "живёт", "cause": "S", "event": "motion.end", "timing": "header-life"},
+   {"id": "SG-3", "from": "живёт", "to": "возвращается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "SG-4", "from": "возвращается", "to": "дома", "cause": "S", "event": "motion.end"},
+   {"id": "SG-5", "from": "возвращается", "to": "живёт", "cause": "U", "event": "sign.on", "timing": "header-life"} ] },
+  { "code": "TI", "states": ["дома", "летит", "работает", "возвращается"], "transitions": [
    {"id": "TI-1", "from": "дома", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
    {"id": "TI-2", "from": "летит", "to": "работает", "cause": "S", "event": "motion.end", "timing": "hero-run"},
    {"id": "TI-3", "from": "работает", "to": "возвращается", "cause": "S", "event": "motion.end", "timing": "flight"},
-   {"id": "TI-4", "from": "возвращается", "to": "раскрывается", "cause": "S", "event": "motion.end", "timing": "shake"},
-   {"id": "TI-6", "from": "раскрывается", "to": "дома", "cause": "S", "event": "motion.end"},
+   {"id": "TI-4", "from": "возвращается", "to": "дома", "cause": "S", "event": "motion.end"},
    {"id": "TI-5", "from": "летит", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
    {"id": "TI-5", "from": "работает", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
-   {"id": "TI-5", "from": "возвращается", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
-   {"id": "TI-5", "from": "раскрывается", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"} ] }
+   {"id": "TI-5", "from": "возвращается", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"} ] }
 ] }
