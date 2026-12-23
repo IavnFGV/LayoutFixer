@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using LayoutFixer.Hint;
 using Palisadnik.Motion;
@@ -8,7 +9,7 @@ namespace LayoutFixer.Tests;
 
 public sealed class HintTests
 {
-    private static Heart Home(double open) => new(26, 40 - 9 * open, 5, 3);
+    private static readonly Heart Home = new(26, 31, 5, 3);
     private static Heart Cursor(double written) => new(54 + 100 * written, 22, 9, 2);
     private static HintMotion Motion(bool animated = true) => new(new RayMotion { User = animated, System = true });
     private static double Of(string timing) => Timings.Get(timing).Seconds;
@@ -18,17 +19,16 @@ public sealed class HintTests
     {
         var motion = Motion();
         motion.Fix(Home, Cursor, 0);
-        Near(Home(1), motion.Frame(0).Heart);
+        Near(Home, motion.Frame(0).Heart);
         Assert.Equal("летит", motion.Frame(.1).State);
         var middle = motion.Frame(Of("flight") + Of("hero-run") / 2);
-        Assert.Equal(("работает", 0.0), (middle.State, middle.Pose.Open));
+        Assert.Equal("работает", middle.State);
         Assert.Equal(.5, middle.Written, 6);
         Near(Cursor(.5), middle.Heart);
         Assert.Equal("возвращается", motion.Frame(Of("flight") + Of("hero-run") + .1).State);
-        Assert.Equal("раскрывается", motion.Frame(2 * Of("flight") + Of("hero-run") + .1).State);
-        var end = motion.Frame(10);
-        Assert.True(end is { State: "дома", Written: 1, AtRest: true, Pose: { Open: 1, Swing: 0 } });
-        Near(Home(1), end.Heart);
+        var end = motion.Frame(2 * Of("flight") + Of("hero-run") + .01);
+        Assert.True(end is { State: "дома", Written: 1, AtRest: true });
+        Near(Home, end.Heart);
     }
 
     [Theory]
@@ -45,7 +45,6 @@ public sealed class HintTests
         var after = motion.Frame(moment);
         Assert.Equal("летит", after.State);
         Near(before.Heart, after.Heart);
-        Assert.Equal(before.Pose.Open, after.Pose.Open, 6);
     }
 
     [Fact]
@@ -63,7 +62,24 @@ public sealed class HintTests
     {
         var motion = Motion(animated: false);
         motion.Fix(Home, Cursor, 0);
-        Assert.True(motion.Frame(0) is { State: "дома", Written: 1, AtRest: true, Pose.Open: 1 });
+        Assert.True(motion.Frame(0) is { State: "дома", Written: 1, AtRest: true });
+    }
+
+    /// <summary>docs/motion.md and hero.json are one thing.</summary>
+    [Fact]
+    public void DescriptionSaysWhatTheTableDoes()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder!.FullName, "VERSION"))) folder = folder.Parent;
+        var rows = File.ReadAllLines(Path.Combine(folder.FullName, "docs", "motion.md")).Where(line => line.StartsWith("| TI-")).Select(line => line.Split('|').Select(cell => cell.Trim()).ToArray()).ToArray();
+        Assert.Equal(HintMotion.Table.Transitions.Select(row => row.Id).Distinct(), rows.Select(cells => cells[1]));
+        foreach (var row in HintMotion.Table.Transitions)
+        {
+            var words = rows.Single(cells => cells[1] == row.Id);
+            Assert.EndsWith($"→ `{row.To}`", words[2]);
+            Assert.Equal($"`{row.Cause} {row.Event}`", words[3]);
+            Assert.Equal(row.Timing == null ? "–" : $"`{row.Timing}`", words[5]);
+        }
     }
 
     [Fact]

@@ -38,7 +38,11 @@ If you have LayoutFixer 0.6, close it: only one program can own the key combinat
 
 ![Settings](docs/images/en/settings.png)
 
-You can change the key combination, the colors, the light or dark look and the language (Russian, English), turn off the hint or the animation, and start the program together with Windows. Remembering what you type is turned on there too, with its limit: from 50 to 500 letters.
+- **Correction:** the key combination, the hint near the corrected word, starting with Windows.
+- **Typed text:** remembering what you type and how much of it, from 50 to 500 letters.
+- **Look:** light or dark, colors, language (English, Russian), animation.
+
+Under the mouse the icon of a section gathers into an iris, a rainbow runs along its petals, and it becomes itself again.
 
 In the **table of letters** a row holds the letters of one key in different layouts. The text is corrected by this table. Russian, English and Ukrainian are there from the start; you can change the letters or add a layout of your own. Pocket Iris can switch Windows to the layouts `ru`, `en` and `uk`; for others it corrects the text and turns on the next layout.
 
@@ -51,7 +55,7 @@ The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when t
 - **Update:** the program shows the installed version, the new one and what has changed, with a button to update. It asks GitHub only for the list of versions.
 - **Write to the developer:** a message is sent only when you press the button, and you see everything in it first. If it cannot be sent, an archive is saved to the disk.
 - **What you type** is remembered only if you agreed: the last letters, in memory, until `Enter`, a click, an arrow key or another window. A password you type stays in memory until then too. It is off by default.
-- **Texts** are not saved and not sent anywhere. The journal holds only the time, the length of the text and the layout. LayoutFixer 0.6 wrote the texts themselves to `layoutfixer.log` in the user's folder; you can delete that file in the settings.
+- **Texts** are not saved and not sent anywhere. The journal holds only the time, the length of the text and the layout. LayoutFixer 0.6 wrote the texts themselves to `layoutfixer.log` in the user's folder; you can delete that file in the section “Correction”.
 
 ## Why Iris
 

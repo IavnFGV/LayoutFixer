@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\palisadnik\src\Palisadnik.Wpf\Palisadnik.Wpf.csproj" />
     <EmbeddedResource Include="Hint\hero.json" LogicalName="hero.json" />
+    <EmbeddedResource Include="icons.json" LogicalName="icons.json" />
     <InternalsVisibleTo Include="LayoutFixer.Tests" />
   </ItemGroup>
 

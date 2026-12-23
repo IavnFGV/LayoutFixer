@@ -16,6 +16,7 @@ internal sealed class MainWindow : PalisadnikWindow
     private readonly Grid pages = new() { Margin = new Thickness(22, 18, 14, 18) };
     private CheckBox listening = null!;
     private readonly UpdatePage updates = new();
+    private readonly ListBoxItem update;
     private readonly Ellipse dot = new() { Width = 8, Height = 8, Margin = new Thickness(8, 0, 0, 0) };
 
     internal MainWindow(App app)
@@ -37,11 +38,13 @@ internal sealed class MainWindow : PalisadnikWindow
         var feedback = new FeedbackPage();
         feedback.Connect(services.Feedback, Speech.Of("В журнале время, длина текста и раскладка. Самого текста в нём нет.", "The journal has times, the length of a text and the layout. The text itself is not there."));
 
-        Add(Speech.Of("Настройки", "Settings"), Scroll(Settings()));
-        Add(Speech.Of("Таблица букв", "Table of letters"), new TablePage());
-        Add(Speech.Of("Обновление", "Update"), updates, dot);
-        Add(Speech.Of("Написать разработчику", "Write to the developer"), feedback);
-        Add(Speech.Of("О программе", "About"), About(services));
+        Add("fix", Speech.Of("Исправление", "Correction"), Scroll(Correction()));
+        Add("remember", Speech.Of("Набранное", "Typed text"), Scroll(Typed()));
+        Add("table", Speech.Of("Таблица букв", "Table of letters"), new TablePage());
+        Add("view", Speech.Of("Вид", "Look"), Scroll(Look()));
+        update = Add("update", Speech.Of("Обновление", "Update"), updates, dot);
+        Add("write", Speech.Of("Написать разработчику", "Write to the developer"), feedback);
+        Add("about", Speech.Of("О программе", "About"), About(services));
         dot.SetResourceReference(Shape.FillProperty, "Accent");
         Mark();
 
@@ -70,17 +73,19 @@ internal sealed class MainWindow : PalisadnikWindow
     /// <summary>The program ends: a download stops and goes on next time.</summary>
     internal void Stop() => updates.Stop();
 
-    private void Add(string name, FrameworkElement page, FrameworkElement? mark = null)
+    private ListBoxItem Add(string icon, string name, FrameworkElement page, FrameworkElement? mark = null)
     {
         var row = new DockPanel();
         if (mark != null) { DockPanel.SetDock(mark, Dock.Right); row.Children.Add(mark); }
         row.Children.Add(new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap });
         var item = new ListBoxItem { Content = row };
+        Palisadnik.Wpf.Sign.SetIcon(item, icon); // Sign alone is the flower of this window.
         AutomationProperties.SetName(item, name);
         sections.Items.Add(item);
         page.Visibility = Visibility.Collapsed;
         if (page is UserControl) page.Margin = new Thickness(0, 0, 8, 0);
         pages.Children.Add(page);
+        return item;
     }
 
     private void Turn()
@@ -92,15 +97,15 @@ internal sealed class MainWindow : PalisadnikWindow
     private void Mark()
     {
         dot.Visibility = app.Services.HasUpdate ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName((ListBoxItem)sections.Items[2], app.Services.HasUpdate ? Speech.Of("Обновление, есть новая версия", "Update, there is a new version") : Speech.Of("Обновление", "Update"));
+        AutomationProperties.SetName(update, app.Services.HasUpdate ? Speech.Of("Обновление, есть новая версия", "Update, there is a new version") : Speech.Of("Обновление", "Update"));
     }
 
     private static ScrollViewer Scroll(UIElement content) => new() { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
 
-    private StackPanel Settings()
+    private StackPanel Correction()
     {
         var settings = app.Settings;
-        var panel = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        var panel = Page();
         Head(Speech.Of("Сочетание клавиш", "Key combination"));
         Note(Speech.Of("Выделите текст и нажмите сочетание. Скопированный текст тоже исправится, если вы согласитесь.", "Select a text and press the combination. A copied text is corrected too, if you agree."));
         var keys = new HotkeyBox(app);
@@ -115,6 +120,7 @@ internal sealed class MainWindow : PalisadnikWindow
         taken.Visibility = app.Demo || app.Keys.Registered ? Visibility.Collapsed : Visibility.Visible;
 
         Head(Speech.Of("Работа", "Work"));
+        Check(Speech.Of("Показывать исправленное слово рядом с текстом", "Show the corrected word near the text"), settings.ShowHint, on => settings.ShowHint = on);
         var start = Check(Speech.Of("Запускать вместе с Windows", "Start with Windows"), !app.Demo && StartupRegistration.IsEnabled(), null);
         var changing = false;
         void Start()
@@ -127,46 +133,12 @@ internal sealed class MainWindow : PalisadnikWindow
         start.Checked += (_, _) => Start();
         start.Unchecked += (_, _) => Start();
         Activated += (_, _) => { if (app.Demo) return; changing = true; start.IsChecked = StartupRegistration.IsEnabled(); changing = false; };
-        listening = Check(Speech.Of("Запоминать набранное и исправлять его без выделения", "Remember what I type and correct it without selecting"), settings.Listen, on => { if (settings.Listen != on) app.Listen(on); });
-        Note(App.AboutListening(settings.ListenLength));
-        var about = (TextBlock)panel.Children[^1];
-        about.Margin = new Thickness(28, 0, 0, 2);
-        Choices("Lengths", [.. AppSettings.ListenLengths.Select(length => (length, Speech.Of($"{length} знаков", $"{length} letters")))], settings.ListenLength, length =>
-        {
-            settings.ListenLength = length;
-            about.Text = App.AboutListening(length);
-            app.Listen();
-            app.Fill();
-        });
-        Check(Speech.Of("Показывать исправленное слово рядом с текстом", "Show the corrected word near the text"), settings.ShowHint, on => settings.ShowHint = on);
-        Check(Speech.Of("Анимация", "Animation"), settings.Animation, on => Animations.User = settings.Animation = on);
         Old();
-
-        Head(Speech.Of("Вид", "Look"));
-        Choices("Themes", [(ThemeChoice.System, Speech.Of("Как в Windows", "As in Windows")), (ThemeChoice.Light, Speech.Of("Светлый", "Light")), (ThemeChoice.Dark, Speech.Of("Тёмный", "Dark"))],
-            app.Theme.Choice, choice => { settings.Theme = choice.ToString(); app.Theme.Choose(choice); });
-        var colors = new PairPicker { Margin = new Thickness(0, 6, 0, 0) };
-        colors.Chosen += id => { settings.Pair = id; settings.Save(); };
-        panel.Children.Add(colors);
-
-        Head(Speech.Of("Язык", "Language"));
-        Choices("Languages", [(LanguageChoice.System, Speech.Of("Как в Windows", "As in Windows")), (LanguageChoice.Russian, "Русский"), (LanguageChoice.English, "English")],
-            Speech.Choice, choice => { settings.Language = choice.ToString(); Dispatcher.BeginInvoke(() => app.Retell(choice)); });
         return panel;
 
-        void Head(string text)
-        {
-            var head = TablePage.Words(text, "SectionText");
-            head.Margin = new Thickness(0, panel.Children.Count == 0 ? 0 : 20, 0, 4);
-            panel.Children.Add(head);
-        }
-
-        void Note(string text)
-        {
-            var note = TablePage.Words(text, "NoteText");
-            note.Margin = new Thickness(0, 0, 0, 8);
-            panel.Children.Add(note);
-        }
+        void Head(string text) => MainWindow.Head(panel, text);
+        void Note(string text) => MainWindow.Note(panel, text);
+        CheckBox Check(string text, bool on, Action<bool>? change) => MainWindow.Check(panel, settings, text, on, change);
 
         Border Bar(string text)
         {
@@ -174,32 +146,6 @@ internal sealed class MainWindow : PalisadnikWindow
             bar.SetResourceReference(StyleProperty, "WarningBar");
             panel.Children.Add(bar);
             return bar;
-        }
-
-        CheckBox Check(string text, bool on, Action<bool>? change)
-        {
-            var check = new CheckBox { Content = text, IsChecked = on, Margin = new Thickness(0, 4, 0, 4) };
-            if (change != null)
-            {
-                check.Checked += (_, _) => { change(true); settings.Save(); };
-                check.Unchecked += (_, _) => { change(false); settings.Save(); };
-            }
-            panel.Children.Add(check);
-            return check;
-        }
-
-        void Choices<T>(string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct
-        {
-            var row = new WrapPanel();
-            foreach (var (value, name) in all)
-            {
-                var button = new RadioButton { GroupName = group, Content = name, IsChecked = value.Equals(now), Margin = new Thickness(0, 0, 6, 0) };
-                button.SetResourceReference(StyleProperty, "PaletteChoice");
-                AutomationProperties.SetName(button, name);
-                button.Checked += (_, _) => { choose(value); settings.Save(); };
-                row.Children.Add(button);
-            }
-            panel.Children.Add(row);
         }
 
         // Up to version 0.6 the journal held every corrected text. The file belongs to the user, so only on request.
@@ -220,6 +166,95 @@ internal sealed class MainWindow : PalisadnikWindow
             row.Children.Add(delete);
             panel.Children.Add(bar);
         }
+    }
+
+    private StackPanel Typed()
+    {
+        var settings = app.Settings;
+        var panel = Page();
+        listening = Check(Speech.Of("Запоминать набранное и исправлять его без выделения", "Remember what I type and correct it without selecting"), settings.Listen, on => { if (settings.Listen != on) app.Listen(on); });
+        Note(App.AboutListening(settings.ListenLength));
+        var about = (TextBlock)panel.Children[^1];
+        about.Margin = new Thickness(28, 0, 0, 2);
+        Head(Speech.Of("Сколько помнить", "How much to remember"));
+        Choices("Lengths", [.. AppSettings.ListenLengths.Select(length => (length, Speech.Of($"{length} знаков", $"{length} letters")))], settings.ListenLength, length =>
+        {
+            settings.ListenLength = length;
+            about.Text = App.AboutListening(length);
+            app.Listen();
+            app.Fill();
+        });
+        return panel;
+
+        void Head(string text) => MainWindow.Head(panel, text);
+        void Note(string text) => MainWindow.Note(panel, text);
+        CheckBox Check(string text, bool on, Action<bool>? change) => MainWindow.Check(panel, settings, text, on, change);
+        void Choices<T>(string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct => MainWindow.Choices(panel, settings, group, all, now, choose);
+    }
+
+    private StackPanel Look()
+    {
+        var settings = app.Settings;
+        var panel = Page();
+        Head(Speech.Of("Тема и цвета", "Theme and colors"));
+        Choices("Themes", [(ThemeChoice.System, Speech.Of("Как в Windows", "As in Windows")), (ThemeChoice.Light, Speech.Of("Светлый", "Light")), (ThemeChoice.Dark, Speech.Of("Тёмный", "Dark"))],
+            app.Theme.Choice, choice => { settings.Theme = choice.ToString(); app.Theme.Choose(choice); });
+        var colors = new PairPicker { Margin = new Thickness(0, 6, 0, 0) };
+        colors.Chosen += id => { settings.Pair = id; settings.Save(); };
+        panel.Children.Add(colors);
+
+        Head(Speech.Of("Язык", "Language"));
+        Choices("Languages", [(LanguageChoice.System, Speech.Of("Как в Windows", "As in Windows")), (LanguageChoice.Russian, "Русский"), (LanguageChoice.English, "English")],
+            Speech.Choice, choice => { settings.Language = choice.ToString(); Dispatcher.BeginInvoke(() => app.Retell(choice)); });
+        Head(Speech.Of("Движение", "Motion"));
+        Check(Speech.Of("Анимация", "Animation"), settings.Animation, on => Animations.User = settings.Animation = on);
+        return panel;
+
+        void Head(string text) => MainWindow.Head(panel, text);
+        CheckBox Check(string text, bool on, Action<bool>? change) => MainWindow.Check(panel, settings, text, on, change);
+        void Choices<T>(string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct => MainWindow.Choices(panel, settings, group, all, now, choose);
+    }
+
+    private static StackPanel Page() => new() { Margin = new Thickness(0, 0, 8, 0) };
+
+    private static void Head(Panel panel, string text)
+    {
+        var head = TablePage.Words(text, "SectionText");
+        head.Margin = new Thickness(0, panel.Children.Count == 0 ? 0 : 20, 0, 4);
+        panel.Children.Add(head);
+    }
+
+    private static void Note(Panel panel, string text)
+    {
+        var note = TablePage.Words(text, "NoteText");
+        note.Margin = new Thickness(0, 0, 0, 8);
+        panel.Children.Add(note);
+    }
+
+    private static CheckBox Check(Panel panel, AppSettings settings, string text, bool on, Action<bool>? change)
+    {
+        var check = new CheckBox { Content = text, IsChecked = on, Margin = new Thickness(0, 4, 0, 4) };
+        if (change != null)
+        {
+            check.Checked += (_, _) => { change(true); settings.Save(); };
+            check.Unchecked += (_, _) => { change(false); settings.Save(); };
+        }
+        panel.Children.Add(check);
+        return check;
+    }
+
+    private static void Choices<T>(Panel panel, AppSettings settings, string group, (T Value, string Name)[] all, T now, Action<T> choose) where T : struct
+    {
+        var row = new WrapPanel();
+        foreach (var (value, name) in all)
+        {
+            var button = new RadioButton { GroupName = group, Content = name, IsChecked = value.Equals(now), Margin = new Thickness(0, 0, 6, 0) };
+            button.SetResourceReference(StyleProperty, "PaletteChoice");
+            AutomationProperties.SetName(button, name);
+            button.Checked += (_, _) => { choose(value); settings.Save(); };
+            row.Children.Add(button);
+        }
+        panel.Children.Add(row);
     }
 
     private static AboutPage About(Services services)
