@@ -22,10 +22,10 @@ figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}figure canva
 </style></head><body><main>
 <h1>Ирис: варианты значков и подсказки</h1>
 <p>Все штрихи большого ириса, 216 на каждый значок. Нажмите на вариант: выбранное сразу встаёт в окно и меню ниже. Под мышью значок собирается в ирис. Программа ещё не изменена.</p>
-<h2>Жёлтый штрих превращается</h2><p>Штрих один и тот же: в «Исправлении» он галочка, в «Таблице букв» разделительная черта, в ирисе серединка. Наведите мышь – он перетекает из одного в другое, уберите – обратно. <button id="run" style="background:#6A35C9;color:#fff">Показать все сразу</button> <button id="slow2">Медленнее</button></p><div class="two" id="heroes"></div>
+<h2>Жёлтый штрих превращается</h2><p>Штрих один и тот же: в «Исправлении» он галочка, в «Таблице букв» разделительная черта, в ирисе серединка. Пока мышь на значке, он играет по кругу, как в Стенографе: собрался в ирис, ирис ожил, вернулся в смысловой значок, встряхнулся, пауза. Уберите мышь – сразу обратно. <button id="run" style="background:#6A35C9;color:#fff">Показать все сразу</button> <button id="slow2">Медленнее</button></p><div class="two" id="heroes"></div>
 <div id="choices"></div>
 <h2>Подсказка</h2><p>Во всех трёх вариантах ирис остаётся цветком и не складывается в бутон. <button id="again" style="background:#6A35C9;color:#fff">Показать ещё раз</button> <button id="slow">Медленнее</button></p><div class="two" id="hints"></div>
-<h2>Как это будет в окне</h2><p>Разделы нажимаются. «Набранное» и «Вид» теперь отдельные разделы, как в Стенографе. Значок «Вид» взят оттуда, остальные общие из Палисадника.</p><div class="two" id="windows"></div>
+<h2>Как это будет в окне</h2><p>Разделы нажимаются. Выбранный раздел виден по фону и жирному слову, значок у него обычный. «Набранное» и «Вид» теперь отдельные разделы, как в Стенографе. Значок «Вид» взят оттуда, остальные общие из Палисадника.</p><div class="two" id="windows"></div>
 <h2>Как это будет в меню у часов</h2><p>Нажмите на строку «Запоминать набранное»: память включится и выключится. Цветок вверху оживает под мышью.</p><div class="two" id="menus"></div>
 </main>
 <script>// Made by scripts/data.py from the JSON files.
@@ -190,13 +190,20 @@ const OWN=[
  {"id": "table-b", "class": "own", "name": "Три пары в клетках", "lines": [{"points": [[-0.69, -0.591], [-0.69, -0.69], [-0.591, -0.69]], "width": 0.029}, {"points": [[-0.591, -0.69], [0.591, -0.69]], "width": 0.029}, {"points": [[0.591, -0.69], [0.69, -0.69], [0.69, -0.591]], "width": 0.029}, {"points": [[0.69, -0.591], [0.69, 0.591]], "width": 0.029}, {"points": [[0.69, 0.591], [0.69, 0.69], [0.591, 0.69]], "width": 0.029}, {"points": [[0.591, 0.69], [-0.591, 0.69]], "width": 0.029}, {"points": [[-0.591, 0.69], [-0.69, 0.69], [-0.69, 0.591]], "width": 0.029}, {"points": [[-0.69, 0.591], [-0.69, -0.591]], "width": 0.029}, {"points": [[-0.69, -0.23], [0.69, -0.23]], "width": 0.029}, {"points": [[-0.69, 0.23], [0.69, 0.23]], "width": 0.029}, {"points": [[-0.205, -0.591], [-0.468, -0.591]], "width": 0.053}, {"points": [[-0.468, -0.591], [-0.468, -0.329]], "width": 0.053}, {"points": [[-0.468, -0.329], [-0.205, -0.329]], "width": 0.053}, {"points": [[-0.468, -0.462], [-0.242, -0.462]], "width": 0.053}, {"points": [[0.205, -0.591], [0.468, -0.591]], "width": 0.053}, {"points": [[0.337, -0.591], [0.337, -0.329]], "width": 0.053}, {"points": [[-0.468, -0.131], [-0.329, 0.037]], "width": 0.053}, {"points": [[-0.205, -0.131], [-0.329, 0.037]], "width": 0.053}, {"points": [[-0.329, 0.037], [-0.374, 0.131], [-0.447, 0.131]], "width": 0.053}, {"points": [[0.468, -0.131], [0.205, -0.131]], "width": 0.053}, {"points": [[0.205, -0.131], [0.205, 0.131]], "width": 0.053}, {"points": [[0.205, 0.131], [0.468, 0.131]], "width": 0.053}, {"points": [[0.205, -0.002], [0.431, -0.002]], "width": 0.053}, {"points": [[-0.468, 0.329], [-0.468, 0.407]], "width": 0.053}, {"points": [[-0.468, 0.407], [-0.468, 0.481], [-0.358, 0.481]], "width": 0.053}, {"points": [[-0.358, 0.481], [-0.205, 0.481]], "width": 0.053}, {"points": [[-0.205, 0.329], [-0.205, 0.591]], "width": 0.053}, {"points": [[0.205, 0.329], [0.468, 0.591]], "width": 0.053}, {"points": [[0.468, 0.329], [0.205, 0.591]], "width": 0.053}, {"points": [[0.0, -0.69], [0.0, 0.69]], "hero": true, "width": 0.055}]}
 ]
 , MOTION={ "heroes": [
-  { "code": "IH", "states": ["дома", "превращается", "в цветке", "распадается"], "transitions": [
+  { "code": "IH", "states": ["дома", "превращается", "в цветке", "возвращается", "встряхивается", "ждёт", "распадается"], "transitions": [
    {"id": "IH-1", "from": "дома", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"},
-   {"id": "IH-2", "from": "превращается", "to": "в цветке", "cause": "S", "event": "motion.end"},
-   {"id": "IH-3", "from": "превращается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
-   {"id": "IH-3", "from": "в цветке", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
-   {"id": "IH-4", "from": "распадается", "to": "дома", "cause": "S", "event": "motion.end"},
-   {"id": "IH-5", "from": "распадается", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"} ] },
+   {"id": "IH-2", "from": "превращается", "to": "в цветке", "cause": "S", "event": "motion.end", "timing": "lap"},
+   {"id": "IH-3", "from": "в цветке", "to": "возвращается", "cause": "S", "event": "motion.end", "timing": "hover"},
+   {"id": "IH-4", "from": "возвращается", "to": "встряхивается", "cause": "S", "event": "motion.end", "timing": "shake"},
+   {"id": "IH-5", "from": "встряхивается", "to": "ждёт", "cause": "S", "event": "motion.end", "timing": "hover-rest"},
+   {"id": "IH-6", "from": "ждёт", "to": "превращается", "cause": "S", "event": "motion.end", "timing": "hover"},
+   {"id": "IH-7", "from": "превращается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-7", "from": "в цветке", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-7", "from": "возвращается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-7", "from": "встряхивается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-7", "from": "ждёт", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-8", "from": "распадается", "to": "дома", "cause": "S", "event": "motion.end"},
+   {"id": "IH-9", "from": "распадается", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"} ] },
   { "code": "SG", "states": ["дома", "складывается", "раскрывается", "качается"], "transitions": [
    {"id": "SG-1", "from": "дома", "to": "складывается", "cause": "U", "event": "sign.on", "timing": "hover"},
    {"id": "SG-2", "from": "складывается", "to": "раскрывается", "cause": "S", "event": "motion.end", "timing": "hover"},
@@ -216,7 +223,7 @@ const OWN=[
 , D=DATA, F=D.flowers.iris, PAIR=D.colors.pairs.find(p=>p.id==='iris'), T=n=>D.timings[n].seconds;
 const circle=(n,r)=>Array.from({length:n},(_,i)=>[[i,1],[i+.5,1/Math.cos(Math.PI/n)],[i+1,1]].map(([k,q])=>[r*q*Math.sin(2*Math.PI*k/n),-r*q*Math.cos(2*Math.PI*k/n)]));
 OWN.push({id:'view',name:'Вид',dash:.03,lines:[...circle(8,.44),[[0,-.44],[.2,-.24],[.2,0]],[[.2,0],[.2,.24],[0,.44]],[[-.42,-.42],[-.55,-.55]],[[-.42,.42],[-.55,.55]]].map(points=>({points})).concat({points:[[-.6,0],[-.8,0]],hero:true})}); // Look of Steno
-const chosen={listen:'a',fix:'a',table:'a',select:'a'},kind={listen:'listen',deaf:'listen',fix:'fix',table:'table'};
+const chosen={listen:'a',fix:'a',table:'a'},kind={listen:'listen',deaf:'listen',fix:'fix',table:'table'};
 const full=id=>kind[id]?id+'-'+chosen[kind[id]]:id;
 const ICON=id=>OWN.find(i=>i.id===id)??D.icons.icons.find(i=>i.id===id);
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,p)=>a+(b-a)*p,smooth=t=>(t=clamp(t),t*t*(3-2*t)),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),tone=(a,b,p)=>a.map((v,i)=>mix(v,b[i],clamp(p)));
@@ -251,14 +258,19 @@ class Hero{constructor(code){this.table=MOTION.heroes.find(h=>h.code===code);thi
 const bones=r=>r.line??[-1,0,1].map(k=>[r.x+k*Math.cos(r.angle)*r.half,r.y+k*Math.sin(r.angle)*r.half]);
 function turn(a,b,q){let from=bones(a);const to=bones(b),far=(u,v)=>u.reduce((s,p,i)=>s+Math.hypot(p[0]-v[i][0],p[1]-v[i][1]),0),back=[...from].reverse();if(far(back,to)<far(from,to))from=back;
  const m=from[1],n=to[1],hop=Math.sin(Math.PI*q)*.16,d=Math.hypot(n[0]-m[0],n[1]-m[1])||1;return{...b,line:from.map((p,i)=>[mix(p[0],to[i][0],q)+(m[1]-n[1])/d*hop*Math.min(1,d),mix(p[1],to[i][1],q)+(n[0]-m[0])/d*hop*Math.min(1,d)]),width:mix(a.width,b.width,q)+.05*Math.sin(Math.PI*q),hero:true}}
-function icon(id,size,th,owner,isChosen=()=>false){const c=canvas(size,size),unit=size*.44,hero=new Hero('IH');let over=false,from=null,now=null;
+// As in Steno: while the mouse is on the icon, it gathers into the iris, the iris lives, the icon comes back, shakes, waits, and again.
+function icon(id,size,th,owner){const c=canvas(size,size),unit=size*.44,hero=new Hero('IH');let from=null,now=null,on=false;
  const blend=(a,b,e)=>a.map((r,i)=>b[i].hero?turn(r,b[i],e):{...rayBlend(r,b[i],e),hero:false}),rest=()=>shape(id).map((r,i)=>({...r,hero:RING[i].hero}));
- function frame(){const q=smooth(hero.part);switch(hero.state){case'превращается':return{rays:blend(from.rays,RING,q),e:mix(from.e,1,q)};case'в цветке':return{rays:RING,e:1};case'распадается':return{rays:blend(from.rays,rest(),q),e:mix(from.e,0,q)};default:return{rays:rest(),e:0}}}
+ const damp=(p,deg)=>deg*(1-p)**2*Math.sin(5*Math.PI*p)*Math.PI/180,spin=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
+ function frame(){const p=hero.part,q=smooth(p);switch(hero.state){case'превращается':return{rays:blend(from.rays,RING,q),e:mix(from.e,1,q)};
+  case'в цветке':{const h=.3,open=p<h?1-.25*smooth(p/h):p<2*h?.75+.25*smooth((p-h)/h):1;return{rays:flowerRays(F,216,{open,swing:p>2*h?damp((p-2*h)/(1-2*h),12):0}),e:1}}
+  case'возвращается':case'распадается':return{rays:blend(from.rays,rest(),q),e:mix(from.e,0,q)};
+  case'встряхивается':{const a=damp(p,10);return{rays:rest().map(r=>{const[x,y]=spin(r.x,r.y,a);return{...r,x,y,angle:r.angle+a,...(r.line&&{line:r.line.map(v=>spin(...v,a))})}}),e:0}}
+  default:return{rays:rest(),e:0}}}
  function draw(){now=frame();c.g.clearRect(0,0,size,size);paint(c.g,now.rays,size/2,size/2,unit*mix(1,.86,now.e),th,now.e)}
- hero.left=()=>{from=frame()};
- let on=false;const step=dt=>{const go=hero.step(dt*rate);draw();return go},sign=()=>{const v=over||isChosen();if(still){hero.state=isChosen()?'в цветке':'дома';draw();return}if(v!==on){on=v;hero.send('U',v?'sign.on':'sign.off')}draw();wake(step)};
- c.refresh=sign;c.hover=v=>{over=v;sign()};c.show=n=>{id=n;draw()};live.push(c);const o=owner??c;o.addEventListener('mouseenter',()=>c.hover(true));o.addEventListener('mouseleave',()=>c.hover(false));
- if(isChosen()){on=true;hero.state='в цветке'}draw();return c}
+ hero.left=()=>{from=frame()};const step=dt=>{const go=hero.step(dt*rate);draw();return go};
+ c.hover=v=>{if(still||v===on)return;on=v;hero.send('U',v?'sign.on':'sign.off');draw();wake(step)};c.refresh=draw;c.show=n=>{id=n;draw()};live.push(c);
+ const o=owner??c;o.addEventListener('mouseenter',()=>c.hover(true));for(const e of['mouseleave','click','blur'])o.addEventListener(e,()=>c.hover(false));o.addEventListener('focus',()=>{if(o.matches(':focus-visible'))c.hover(true)});draw();return c}
 function flower(size,th,count=216){const c=canvas(size,size);paint(c.g,flowerRays(F,count),size/2,size/2,size*.38,th,1);return c}
 // The flower of the program: draws its petals in a little, never into a bud, opens and shakes.
 function alive(size,th,owner){const c=canvas(size,size),hero=new Hero('SG');const draw=()=>{const p=hero.part,q=smooth(p),st=hero.state,open=st==='складывается'?1-.25*q:st==='раскрывается'?.75+.25*q:1,swing=st==='качается'?12*(1-p)**2*Math.sin(5*Math.PI*p)*Math.PI/180:0;c.g.clearRect(0,0,size,size);paint(c.g,flowerRays(F,216,{open,swing}),size/2,size/2,size*.38,th,1)};
@@ -272,7 +284,7 @@ const PAGES=[['fix','Исправление',`<h3>Исправление</h3><h4
 ['update','Обновление',`<h3>Обновление</h3><p>Версия 0.7.0, сборка 3</p><button class="primary">Проверить обновления</button>`],
 ['write','Написать разработчику',`<h3>Написать разработчику</h3><p>Сообщение уходит только по кнопке. Перед отправкой видно всё его содержимое.</p><div class="field" style="width:100%;height:120px">Что случилось?</div>`],
 ['about','О программе',`<h3>О программе</h3><p>Ирис исправляет раскладку: «ghbdtn» становится «привет».</p>`]];
-for(const th of themes){let at=1;const items=[],page=el('div',{class:'page'}),nav=el('nav');PAGES.forEach(([id,name],i)=>{const b=el('button',{onclick:()=>{at=i;turn()}});const c=icon(id,22,th,b,()=>chosen.select==='a'&&at===i);b.append(c,el('span',{},name));items.push([b,c]);nav.append(b)});nav.append(el('small',{},'Версия 0.7.0, сборка 3'));
+for(const th of themes){let at=1;const items=[],page=el('div',{class:'page'}),nav=el('nav');PAGES.forEach(([id,name],i)=>{const b=el('button',{onclick:()=>{at=i;turn()}});const c=icon(id,22,th,b);b.append(c,el('span',{},name));items.push([b,c]);nav.append(b)});nav.append(el('small',{},'Версия 0.7.0, сборка 3'));
  function turn(){items.forEach(([b,c],i)=>{b.setAttribute('aria-current',i===at);c.refresh()});page.replaceChildren(html(PAGES[at][2]))}turn();
  document.getElementById('windows').append(skin(el('div',{class:'win'},(h=>{h.append(alive(34,th,h),'Ирис',el('i',{},'×'));return h})(el('header')),nav,page),th))}
 for(const th of themes){const box=el('div',{class:'row'});for(const start of[false,true]){let on=start;const state=el('div',{class:'state'}),ear=el('button',{onclick:()=>{on=!on;fill()}}),word=el('span'),pic=icon(on?'deaf':'listen',26,th,ear);ear.append(pic,word);
@@ -280,11 +292,9 @@ for(const th of themes){const box=el('div',{class:'row'});for(const start of[fal
   const line=(id,name)=>{const b=el('button');b.append(icon(id,26,th,b),name);return b};box.append(el('div',{class:'menu'},(h=>{h.append(alive(26,th,h),'Ирис');return h})(el('div',{class:'name'})),state,line('rename','Исправить вручную'),ear,line('settings','Настройки'),el('hr'),el('button',{},'Выйти')))}
  document.getElementById('menus').append(skin(el('div',{class:'panel'},box),th))}
 const GROUPS=[['listen','«Запоминать набранное»: ухо и другие идеи','Слева «запоминать», справа «не запоминать».',[['a','Ухо и щелчки, выключено – перечёркнуто'],['b','Ухо и клавиша, выключено – перечёркнуто'],['c','Ухо и волны, выключено – крестик вместо звука'],['d','Узелок на память'],['e','Текстовый курсор и стрелка назад'],['f','Набранная буква в скобках'],['g','Клавиша с закладкой']]],
-['fix','Раздел «Исправление»: старый значок LayoutFixer','Было: «Еуче» не в той раскладке, стрелка углом вниз, «Text» и галочка.',[['a','Первые буквы: Е → T и галочка'],['b','Старый значок целиком: Еуче → Text']]],['table','Раздел «Таблица букв»: русская и английская буква одной клавиши','Буквы со старого значка: Е – T, У – E, Ч – X.',[['a','Три пары столбиком'],['b','Три пары в клетках']]],
-['select','Значок у выбранного раздела','',[['a','Становится ирисом, как в Стенографе'],['b','Остаётся собой, ирис только под мышью']]]];
+['fix','Раздел «Исправление»: старый значок LayoutFixer','Было: «Еуче» не в той раскладке, стрелка углом вниз, «Text» и галочка.',[['a','Первые буквы: Е → T и галочка'],['b','Старый значок целиком: Еуче → Text']]],['table','Раздел «Таблица букв»: русская и английская буква одной клавиши','Буквы со старого значка: Е – T, У – E, Ч – X.',[['a','Три пары столбиком'],['b','Три пары в клетках']]]];
 for(const[key,title,note,list]of GROUPS){const cards=el('div',{class:'cards'}),buttons=[];for(const[v,name]of list){const b=el('button',{class:'card',onclick:()=>{chosen[key]=v;mark();live.forEach(c=>c.refresh())}}),two=el('div');b.append(`${'АБВГДЕЖ'['abcdefg'.indexOf(v)]}. ${name}`,two);
- for(const th of themes){const p=skin(el('div',{class:'panel'}),th);if(key==='select'){const line=el('span',{style:'display:flex;gap:8px;align-items:center;font-weight:600;padding:6px 10px;border-radius:9px;background:var(--line)'});line.append(v==='a'?flower(22,th):icon('listen',22,th),'Набранное');p.append(line)}
-  else for(const id of key==='listen'?['listen','deaf']:[key])for(const s of[22,64])p.append(icon(id+'-'+v,s,th,b));two.append(p)}
+ for(const th of themes){const p=skin(el('div',{class:'panel'}),th);for(const id of key==='listen'?['listen','deaf']:[key])for(const s of[22,64])p.append(icon(id+'-'+v,s,th,b));two.append(p)}
  buttons.push([v,b]);cards.append(b)}
  const mark=()=>buttons.forEach(([v,b])=>b.setAttribute('aria-pressed',chosen[key]===v));mark();document.getElementById('choices').append(el('div',{class:'group'},el('h2',{},title),el('p',{},note),cards))}
 const plays=[];
@@ -300,7 +310,7 @@ function hint(th,way,fixed){const c=canvas(236,80),W=230,H=74,cx=40,cy=H/2+3,R=2
  if(fixed===undefined)plays.push(()=>{t=still?99:0;wake(dt=>{t+=dt*rate;draw();return t<full})});document.fonts.ready.then(draw);draw();return c}
 for(const th of themes){const g=el('div',{class:'hints'});for(const[way,n]of[['a','А. Серединка вылетает и возвращается'],['b','Б. То же, и лепестки тянутся за ней'],['c','В. Цветок на месте, по слову идёт отдельный курсор']]){const f=el('figure');f.append(hint(th,way),el('div',{},n),hint(th,way,1.04));g.append(f)}document.getElementById('hints').append(skin(el('div',{class:'panel'},g),th))}
 const shows=[];for(const th of themes){const g=el('div',{style:'display:flex;flex-wrap:wrap;gap:18px 22px'});for(const[id,n]of[['fix','исправление'],['table','таблица букв'],['listen','запоминать'],['deaf','не запоминать'],['view','вид'],['update','обновление'],['write','написать'],['about','о программе'],['settings','настройки'],['rename','вручную']]){const f=el('figure'),c=icon(id,84,th,f);shows.push(c);f.append(c,n);g.append(f)}document.getElementById('heroes').append(skin(el('div',{class:'panel'},g),th))}
-document.getElementById('run').onclick=()=>shows.forEach(c=>{c.hover(false);c.hover(true);clearTimeout(c.off);c.off=setTimeout(()=>c.hover(false),1500/rate)});
+document.getElementById('run').onclick=()=>shows.forEach(c=>{c.hover(false);c.hover(true);clearTimeout(c.off);c.off=setTimeout(()=>c.hover(false),4100/rate)});
 document.getElementById('slow2').onclick=e=>{rate=rate===1?.25:1;for(const b of['slow','slow2'])document.getElementById(b).textContent=rate===1?'Медленнее':'Обычная скорость';document.getElementById('run').click()};
 document.getElementById('again').onclick=()=>plays.forEach(p=>p());document.getElementById('slow').onclick=e=>{rate=rate===1?.25:1;for(const b of['slow','slow2'])document.getElementById(b).textContent=rate===1?'Медленнее':'Обычная скорость';plays.forEach(p=>p())};document.fonts.ready.then(()=>plays.forEach(p=>p()));
 </script></body></html>
