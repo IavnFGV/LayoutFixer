@@ -3,8 +3,8 @@ using System.Windows.Interop;
 using LayoutFixer.Hint;
 using LayoutFixer.Screens;
 using LayoutFixer.Windows32;
-using Palisadnik.Support;
-using Palisadnik.Wpf;
+using BusyGarden.Support;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer;
 
@@ -54,13 +54,13 @@ internal sealed class App(bool demo, bool updated) : Application
         Keys = new Keyboard(Fix, hint.Dismiss);
         Register();
         Listen();
-        tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Of("Ирис: исправляет раскладку", "Pocket Iris: fixes the keyboard layout"));
+        tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Of("Ирис: исправляет раскладку", "Busy Iris: fixes the keyboard layout"));
         tray.MenuAsked += () => menu!.Toggle(tray.Bounds());
         tray.OpenAsked += () => { menu!.Dismiss(); ShowSettings(); };
         Services.Checked += Fill;
         Fill();
         if (Services.Install.TakeResult(updated) is var (version, problem))
-            hint.Say(problem ?? Speech.Of($"Ирис обновлён до версии {version.Product}, сборка {version.Build}.", $"Pocket Iris is updated to {version.Product}, build {version.Build}."), SelectedText.Mouse);
+            hint.Say(problem ?? Speech.Of($"Ирис обновлён до версии {version.Product}, сборка {version.Build}.", $"Busy Iris is updated to {version.Product}, build {version.Build}."), SelectedText.Mouse);
         if (first || demo) ShowSettings();
         _ = Services.CheckQuietly();
     }
@@ -69,13 +69,13 @@ internal sealed class App(bool demo, bool updated) : Application
     private static readonly Lazy<int> OwnIcons = new(() =>
     {
         using var file = new System.IO.StreamReader(typeof(App).Assembly.GetManifestResourceStream("icons.json")!);
-        return Palisadnik.Motion.Data.Icons.Register(file.ReadToEnd()).Count;
+        return BusyGarden.Motion.Data.Icons.Register(file.ReadToEnd()).Count;
     });
 
     internal static Theme Dress(Application app, AppSettings settings)
     {
         _ = OwnIcons.Value;
-        var pair = Palisadnik.Motion.Data.Colors.Current.Pairs.Any(pair => pair.Id == settings.Pair) ? settings.Pair : null;
+        var pair = BusyGarden.Motion.Data.Colors.Current.Pairs.Any(pair => pair.Id == settings.Pair) ? settings.Pair : null;
         return Theme.Attach(app, "iris", pair, AppSettings.Choice<ThemeChoice>(settings.Theme));
     }
 
@@ -128,7 +128,7 @@ internal sealed class App(bool demo, bool updated) : Application
     {
         if (closing) return;
         menu?.CloseForGood();
-        menu = new TrayMenu(Speech.Of("Ирис", "Pocket Iris")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
+        menu = new TrayMenu(Speech.Of("Ирис", "Busy Iris")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
         if (demo || Keys.Registered) menu.SetState(
             Settings.Listen ? Speech.Of($"Наберите или выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Type or select a text and press {Settings.HotkeyDisplayName()}")
                 : Speech.Of($"Выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Select a text and press {Settings.HotkeyDisplayName()}"),
@@ -165,7 +165,7 @@ internal sealed class App(bool demo, bool updated) : Application
         Open(text);
     }
 
-    private void Open(PalisadnikWindow window)
+    private void Open(BusyGardenWindow window)
     {
         window.Icon = IconPicture.ForWindow((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors));
         if (window.IsVisible)
@@ -193,7 +193,7 @@ internal sealed class App(bool demo, bool updated) : Application
         window.Show();
         old?.CloseForGood();
         text?.CloseForGood();
-        tray?.Update(Speech.Of("Ирис: исправляет раскладку", "Pocket Iris: fixes the keyboard layout"));
+        tray?.Update(Speech.Of("Ирис: исправляет раскладку", "Busy Iris: fixes the keyboard layout"));
         Fill();
     }
 

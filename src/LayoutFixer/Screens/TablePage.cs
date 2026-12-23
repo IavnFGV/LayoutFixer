@@ -2,7 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using Palisadnik.Wpf;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer.Screens;
 
@@ -19,7 +19,7 @@ internal sealed class TablePage : DockPanel
     {
         var head = new StackPanel();
         head.Children.Add(Words(Speech.Of("Таблица букв", "Table of letters"), "PageText"));
-        var about = Words(Speech.Of("В строке буквы одной клавиши в разных раскладках. По этой таблице Ирис исправляет текст.", "A row holds the letters of one key in different layouts. Pocket Iris corrects a text by this table."), "NoteText");
+        var about = Words(Speech.Of("В строке буквы одной клавиши в разных раскладках. По этой таблице Ирис исправляет текст.", "A row holds the letters of one key in different layouts. Busy Iris corrects a text by this table."), "NoteText");
         about.Margin = new Thickness(0, 4, 0, 10);
         head.Children.Add(about);
         SetDock(head, Dock.Top);

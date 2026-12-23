@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Palisadnik.Motion;
-using Palisadnik.Motion.Data;
-using Palisadnik.Wpf;
+using BusyGarden.Motion;
+using BusyGarden.Motion.Data;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer.Hint;
 

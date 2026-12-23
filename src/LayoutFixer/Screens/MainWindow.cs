@@ -3,13 +3,13 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Shapes;
-using Palisadnik.Wpf;
-using Palisadnik.Wpf.Pages;
+using BusyGarden.Wpf;
+using BusyGarden.Wpf.Pages;
 
 namespace LayoutFixer.Screens;
 
 /// <summary>Settings, the table of letters, updates, messages to the developer and what the program is.</summary>
-internal sealed class MainWindow : PalisadnikWindow
+internal sealed class MainWindow : BusyGardenWindow
 {
     private readonly App app;
     private readonly ListBox sections = new();
@@ -22,7 +22,7 @@ internal sealed class MainWindow : PalisadnikWindow
     internal MainWindow(App app)
     {
         this.app = app;
-        Title = Speech.Of("Ирис", "Pocket Iris");
+        Title = Speech.Of("Ирис", "Busy Iris");
         (Width, Height, MinWidth, MinHeight) = (792, 592, 672, 492);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         CanHide = true;
@@ -79,7 +79,7 @@ internal sealed class MainWindow : PalisadnikWindow
         if (mark != null) { DockPanel.SetDock(mark, Dock.Right); row.Children.Add(mark); }
         row.Children.Add(new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap });
         var item = new ListBoxItem { Content = row };
-        Palisadnik.Wpf.Sign.SetIcon(item, icon); // Sign alone is the flower of this window.
+        BusyGarden.Wpf.Sign.SetIcon(item, icon); // Sign alone is the flower of this window.
         AutomationProperties.SetName(item, name);
         sections.Items.Add(item);
         page.Visibility = Visibility.Collapsed;
@@ -266,7 +266,7 @@ internal sealed class MainWindow : PalisadnikWindow
                 "В греческих мифах Ирида – богиня радуги и вестница богов, она переносила слова между небом и землёй. По-гречески iris – и радуга, и цветок. Программа тоже переносит слова между двумя мирами, только это раскладки. Её герой – жёлтая серединка цветка: она превращается в текстовый курсор, проходит по слову и исправляет его.",
                 "In Greek myths Iris is the goddess of the rainbow and the messenger of the gods, she carried words between heaven and earth. In Greek iris is both the rainbow and the flower. The program carries words between two worlds too, only these are keyboard layouts. Its hero is the yellow heart of the flower: it becomes a text cursor, passes along the word and corrects it."))
         {
-            Links = [(Speech.Of("Исходный код", "Source code"), new Uri("https://github.com/" + services.App.Repo)), (Speech.Of("Палисадник", "Pocket Garden"), new Uri("https://github.com/IavnFGV/palisadnik"))],
+            Links = [(Speech.Of("Исходный код", "Source code"), new Uri("https://github.com/" + services.App.Repo)), (Speech.Of("Деловой сад", "Busy Garden"), new Uri("https://github.com/IavnFGV/busy-garden"))],
         }, new FlowerSign { BloomOnHover = true });
         return page;
     }

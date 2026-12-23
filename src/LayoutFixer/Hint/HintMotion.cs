@@ -1,6 +1,6 @@
 using System.IO;
-using Palisadnik.Motion;
-using Palisadnik.Motion.Data;
+using BusyGarden.Motion;
+using BusyGarden.Motion.Data;
 
 namespace LayoutFixer.Hint;
 

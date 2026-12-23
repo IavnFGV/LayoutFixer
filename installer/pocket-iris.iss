@@ -1,15 +1,18 @@
 ﻿; Built by package.ps1. Installs for the current user, without administrator rights. .NET is inside.
+; The setup file keeps the name PocketIris: installed versions look for an update by it. The folder is only for new installs.
 [Setup]
 AppId={{6E0B7C52-3F0E-4C57-9B1B-6C7D5A3E4F18}
 AppName={cm:Iris}
 AppVersion={#Version}
 AppVerName={cm:Iris} {#Version}
 AppPublisher=IavnFGV
-VersionInfoDescription=Pocket Iris {#Version}
+VersionInfoDescription=Busy Iris {#Version}
 DefaultDirName={localappdata}\Programs\PocketIris
 DisableDirPage=no
 DisableProgramGroupPage=yes
 DefaultGroupName={cm:Iris}
+; Up to 0.7 the English group was Pocket Iris. The remembered name would keep it.
+UsePreviousGroup=no
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -36,17 +39,17 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
 ru.Iris=Ирис
-en.Iris=Pocket Iris
+en.Iris=Busy Iris
 ru.Autostart=Запускать Ирис вместе с Windows
-en.Autostart=Start Pocket Iris with Windows
+en.Autostart=Start Busy Iris with Windows
 ru.Demo=Ирис, показ без сочетания клавиш
-en.Demo=Pocket Iris, a demo without the key combination
+en.Demo=Busy Iris, a demo without the key combination
 ru.Show=Открыть Ирис
-en.Show=Open Pocket Iris
+en.Show=Open Busy Iris
 ru.CannotTell=Не удалось проверить, запущен ли Ирис. Закройте его и повторите.
-en.CannotTell=Could not find out whether Pocket Iris is running. Close it and try again.
+en.CannotTell=Could not find out whether Busy Iris is running. Close it and try again.
 ru.StillRuns=Ирис ещё работает. Закройте его и повторите. Файлы не изменены.
-en.StillRuns=Pocket Iris is still running. Close it and try again. No files were changed.
+en.StillRuns=Busy Iris is still running. Close it and try again. No files were changed.
 ru.RunsNow=Сейчас работает:
 en.RunsNow=Running now:
 ru.CloseIt=Закрыть и продолжить?
@@ -62,6 +65,10 @@ Name: "autostart"; Description: "{cm:Autostart}"; Check: FirstTime and not OldCo
 [InstallDelete]
 ; Files that the new version no longer has, such as the key for feedback, must not stay.
 Type: filesandordirs; Name: "{app}\app"
+; The shortcuts under the English name up to 0.7.
+Type: files; Name: "{userprograms}\Pocket Iris\Pocket Iris.lnk"
+Type: files; Name: "{userprograms}\Pocket Iris\Pocket Iris, a demo without the key combination.lnk"
+Type: dirifempty; Name: "{userprograms}\Pocket Iris"
 
 [Files]
 Source: "processes.ps1"; Flags: dontcopy

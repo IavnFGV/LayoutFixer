@@ -16,6 +16,8 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('pocket-iris-' + [guid]::NewGuid()
 $app = Join-Path $work ((-join [char[]](0x41F, 0x440, 0x43E, 0x432, 0x435, 0x440, 0x43A, 0x430)) + ' 1') # A Russian name with a space.
 $exe = "$app\app\LayoutFixer.exe"
 $snapshot = "$work\running.txt"
+$menu = [Environment]::GetFolderPath('Programs')
+$names = 'Busy Iris', (-join [char[]](0x418, 0x440, 0x438, 0x441)) # The language of Windows decides.
 $oldData = $env:LOCALAPPDATA
 $env:LOCALAPPDATA = "$work\data"
 $demoData = "$env:LOCALAPPDATA\LayoutFixer\demo"
@@ -126,6 +128,8 @@ try {
     Check ((Get-Item $exe).VersionInfo.ProductVersion.StartsWith((Get-Version $next))) 'it is the next build'
     Check (-not (Test-Path -LiteralPath $receipt)) 'it has read how the update ended'
     Check (-not (Test-Path "$app\app\old-module.dll")) 'files of the old version are gone'
+    $links = @($names | ForEach-Object { "$menu\$_" } | Where-Object { Test-Path $_ } | Get-ChildItem -Filter *.lnk)
+    Check ($links.Count -eq 2 -and -not (Test-Path "$menu\Pocket Iris")) 'the shortcuts have the new name and no doubles'
     Check ((Get-Content "$demoData\settings.json" -Raw) -match '"HotkeyVk":\s*120') 'settings are kept'
     Check ((Get-ItemProperty $runKey).LayoutFixer -eq "`"$exe`"") 'the choice about Windows start is kept'
     Leave $window 'it leaves'
@@ -134,6 +138,7 @@ try {
     foreach ($i in 1..40) { if (-not (Test-Path $app)) { break }; Start-Sleep -Milliseconds 500 }
     Check (-not (Test-Path $exe)) 'the files are gone'
     Check (-not (Get-ItemProperty $runKey -Name LayoutFixer -ErrorAction SilentlyContinue)) 'Windows does not start it any more'
+    Check (-not ($names + 'Pocket Iris' | Where-Object { Test-Path "$menu\$_" })) 'the shortcuts are gone'
     Check (Test-Path "$demoData\settings.json") 'settings stay'
 }
 catch {

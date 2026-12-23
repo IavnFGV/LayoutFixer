@@ -1,17 +1,17 @@
 <p align="center"><img src="docs/images/flower.png" alt="" height="200"></p>
-<h1 align="center">Pocket Iris</h1>
+<h1 align="center">Busy Iris</h1>
 <p align="center"><a href="README.md">Русский</a> · <b>English</b></p>
 
-Fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. A program for Windows that lives as an icon near the clock. It was called LayoutFixer before.
+Fixes text typed in the wrong keyboard layout: `ghbdtn` becomes “привет”. A program for Windows that lives as an icon near the clock. It was called LayoutFixer, then Pocket Iris; the file of the installer keeps that name.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/hint-dark.png">
-  <img src="docs/images/en/hint-light.png" alt="The selected word ghbdtn becomes “привет”, with a hint of Pocket Iris beside it" width="792">
+  <img src="docs/images/en/hint-light.png" alt="The selected word ghbdtn becomes “привет”, with a hint of Busy Iris beside it" width="792">
 </picture>
 
 ## How to use it
 
-Press `Ctrl+Alt+F8`. Pocket Iris corrects the text and switches the layout, and a hint shows the result. This is what it corrects:
+Press `Ctrl+Alt+F8`. Busy Iris corrects the text and switches the layout, and a hint shows the result. This is what it corrects:
 
 1. **The selected text**, right in its place. The clipboard is not changed.
 2. **What you typed last**, if nothing is selected: everything since the layout was last switched. Another press turns it back. For this the program has to remember what you type, so it asks you first: the menu near the clock → “Remember what I type…”.
@@ -21,7 +21,7 @@ Capital letters and punctuation are corrected too: `Ghbdtn? rfr ltkf&` becomes �
 
 Where it cannot correct in place:
 - Not every program tells what is selected in it. In a terminal the selection cannot be replaced; the second way helps there.
-- In programs that run as administrator Pocket Iris may be unable to type.
+- In programs that run as administrator Busy Iris may be unable to type.
 - If a program adds text by itself, for example closes brackets, the second way may erase the wrong number of letters.
 
 A click on the icon near the clock opens the menu, a double click the window of the program. The menu has a window **“Correct by hand”**: type on the left and see the corrected text on the right.
@@ -32,7 +32,7 @@ A click on the icon near the clock opens the menu, a double click the window of 
 
 Download `PocketIris-…-win-x64-setup.exe` from [Releases](https://github.com/IavnFGV/pocket-iris/releases) and run it. It needs Windows 10 or 11 (x64), no administrator rights, and .NET is already inside.
 
-If you have LayoutFixer 0.6, close it: only one program can own the key combination. If the old program started together with Windows, Pocket Iris takes over its combination, table of letters and autostart. Otherwise put its files `settings.json` and `transliteration.json` into `%LOCALAPPDATA%\LayoutFixer` before the first start.
+If you have LayoutFixer 0.6, close it: only one program can own the key combination. If the old program started together with Windows, Busy Iris takes over its combination, table of letters and autostart. Otherwise put its files `settings.json` and `transliteration.json` into `%LOCALAPPDATA%\LayoutFixer` before the first start.
 
 ## Settings
 
@@ -44,7 +44,7 @@ If you have LayoutFixer 0.6, close it: only one program can own the key combinat
 
 Under the mouse the icon of a section gathers into an iris, a rainbow runs along its petals, and it becomes itself again.
 
-In the **table of letters** a row holds the letters of one key in different layouts. The text is corrected by this table. Russian, English and Ukrainian are there from the start; you can change the letters or add a layout of your own. Pocket Iris can switch Windows to the layouts `ru`, `en` and `uk`; for others it corrects the text and turns on the next layout.
+In the **table of letters** a row holds the letters of one key in different layouts. The text is corrected by this table. Russian, English and Ukrainian are there from the start; you can change the letters or add a layout of your own. Busy Iris can switch Windows to the layouts `ru`, `en` and `uk`; for others it corrects the text and turns on the next layout.
 
 ![Table of letters](docs/images/en/table.png)
 
@@ -61,11 +61,11 @@ The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when t
 
 In Greek myths Iris is the goddess of the rainbow and the messenger of the gods, she carried words between heaven and earth. In Greek *iris* is both the rainbow and the flower. The program carries words between two worlds too, only these are keyboard layouts. Its hero is the yellow heart of the flower: it becomes a text cursor, passes along the word and corrects it.
 
-Pocket Iris grows in the [Pocket Garden](https://github.com/IavnFGV/palisadnik), in Russian “Палисадник”. That is what my grandmother called the little garden behind the fence, where both flowers and cucumbers grew. It is the same here: small programs that I have grown for myself.
+Busy Iris grows in the [Busy Garden](https://github.com/IavnFGV/busy-garden). Behind my grandmother's little fence grew both flowers and cucumbers. It is the same here: small programs that I have grown for myself, and every one of them is busy.
 
 ## Development
 
-You need the .NET SDK 8. The common look, motion, updates and feedback come from Pocket Garden, which is a submodule.
+You need the .NET SDK 10. The common look, motion, updates and feedback come from Busy Garden, which is a submodule.
 
 ```powershell
 git clone --recurse-submodules https://github.com/IavnFGV/pocket-iris
