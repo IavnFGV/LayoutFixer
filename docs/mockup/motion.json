@@ -1,30 +1,16 @@
-{
- "timings": {
-  "hero-step": { "seconds": 0.25, "ease": "smooth", "note": "Герой значка выходит со своего места к работе и возвращается" },
-  "hero-mark": { "seconds": 0.8, "ease": "smooth", "note": "Герой значка проходит по рисунку и отмечает его части" }
- },
- "heroes": [
-  { "code": "IH", "states": ["дома", "летит", "работает", "возвращается", "превращается", "в цветке", "уходит", "распадается"], "transitions": [
-   {"id": "IH-1", "from": "дома", "to": "летит", "cause": "U", "event": "sign.on", "timing": "hero-step"},
-   {"id": "IH-2", "from": "летит", "to": "работает", "cause": "S", "event": "motion.end", "timing": "hero-mark"},
-   {"id": "IH-3", "from": "работает", "to": "возвращается", "cause": "S", "event": "motion.end", "timing": "hero-step"},
-   {"id": "IH-4", "from": "возвращается", "to": "превращается", "cause": "S", "event": "motion.end", "timing": "hover"},
-   {"id": "IH-5", "from": "превращается", "to": "в цветке", "cause": "S", "event": "motion.end"},
-   {"id": "IH-6", "from": "летит", "to": "уходит", "cause": "U", "event": "sign.off", "timing": "hero-step"},
-   {"id": "IH-6", "from": "работает", "to": "уходит", "cause": "U", "event": "sign.off", "timing": "hero-step"},
-   {"id": "IH-6", "from": "возвращается", "to": "уходит", "cause": "U", "event": "sign.off", "timing": "hero-step"},
-   {"id": "IH-7", "from": "превращается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
-   {"id": "IH-7", "from": "в цветке", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
-   {"id": "IH-8", "from": "уходит", "to": "дома", "cause": "S", "event": "motion.end"},
-   {"id": "IH-8", "from": "распадается", "to": "дома", "cause": "S", "event": "motion.end"},
-   {"id": "IH-9", "from": "уходит", "to": "летит", "cause": "U", "event": "sign.on", "timing": "hero-step"},
-   {"id": "IH-10", "from": "распадается", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"} ] },
-  { "code": "SG", "states": ["дома", "летит", "работает", "возвращается", "раскрывается"], "transitions": [
-   {"id": "SG-1", "from": "дома", "to": "летит", "cause": "U", "event": "sign.on", "timing": "hero-step"},
-   {"id": "SG-2", "from": "летит", "to": "работает", "cause": "S", "event": "motion.end", "timing": "hero-mark"},
-   {"id": "SG-3", "from": "работает", "to": "возвращается", "cause": "S", "event": "motion.end", "timing": "hero-step"},
-   {"id": "SG-4", "from": "возвращается", "to": "раскрывается", "cause": "S", "event": "motion.end", "timing": "shake"},
-   {"id": "SG-5", "from": "раскрывается", "to": "дома", "cause": "S", "event": "motion.end"} ] },
+{ "heroes": [
+  { "code": "IH", "states": ["дома", "превращается", "в цветке", "распадается"], "transitions": [
+   {"id": "IH-1", "from": "дома", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"},
+   {"id": "IH-2", "from": "превращается", "to": "в цветке", "cause": "S", "event": "motion.end"},
+   {"id": "IH-3", "from": "превращается", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-3", "from": "в цветке", "to": "распадается", "cause": "U", "event": "sign.off", "timing": "hover"},
+   {"id": "IH-4", "from": "распадается", "to": "дома", "cause": "S", "event": "motion.end"},
+   {"id": "IH-5", "from": "распадается", "to": "превращается", "cause": "U", "event": "sign.on", "timing": "hover"} ] },
+  { "code": "SG", "states": ["дома", "складывается", "раскрывается", "качается"], "transitions": [
+   {"id": "SG-1", "from": "дома", "to": "складывается", "cause": "U", "event": "sign.on", "timing": "hover"},
+   {"id": "SG-2", "from": "складывается", "to": "раскрывается", "cause": "S", "event": "motion.end", "timing": "hover"},
+   {"id": "SG-3", "from": "раскрывается", "to": "качается", "cause": "S", "event": "motion.end", "timing": "shake"},
+   {"id": "SG-4", "from": "качается", "to": "дома", "cause": "S", "event": "motion.end"} ] },
   { "code": "TI", "states": ["дома", "летит", "работает", "возвращается", "раскрывается"], "transitions": [
    {"id": "TI-1", "from": "дома", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
    {"id": "TI-2", "from": "летит", "to": "работает", "cause": "S", "event": "motion.end", "timing": "hero-run"},
@@ -35,5 +21,4 @@
    {"id": "TI-5", "from": "работает", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
    {"id": "TI-5", "from": "возвращается", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"},
    {"id": "TI-5", "from": "раскрывается", "to": "летит", "cause": "W", "event": "text.fixed", "timing": "flight"} ] }
- ]
-}
+] }
