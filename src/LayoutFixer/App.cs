@@ -65,8 +65,16 @@ internal sealed class App(bool demo, bool updated) : Application
         _ = Services.CheckQuietly();
     }
 
+    /// <summary>The icons only Iris needs, icons.json. A window takes them by name, so they come before the first one.</summary>
+    private static readonly Lazy<int> OwnIcons = new(() =>
+    {
+        using var file = new System.IO.StreamReader(typeof(App).Assembly.GetManifestResourceStream("icons.json")!);
+        return Palisadnik.Motion.Data.Icons.Register(file.ReadToEnd()).Count;
+    });
+
     internal static Theme Dress(Application app, AppSettings settings)
     {
+        _ = OwnIcons.Value;
         var pair = Palisadnik.Motion.Data.Colors.Current.Pairs.Any(pair => pair.Id == settings.Pair) ? settings.Pair : null;
         return Theme.Attach(app, "iris", pair, AppSettings.Choice<ThemeChoice>(settings.Theme));
     }
@@ -129,8 +137,8 @@ internal sealed class App(bool demo, bool updated) : Application
         menu.Items =
         [
             new(Speech.Of("Исправить вручную", "Correct by hand"), ShowText) { Icon = "rename" },
-            Settings.Listen ? new(Speech.Of("Не запоминать набранное", "Stop remembering what I type"), () => Listen(false)) { Icon = "stop" }
-                : new(Speech.Of("Запоминать набранное…", "Remember what I type…"), AskToListen) { Icon = "start" },
+            Settings.Listen ? new(Speech.Of("Не запоминать набранное", "Stop remembering what I type"), () => Listen(false)) { Icon = "forget" }
+                : new(Speech.Of("Запоминать набранное…", "Remember what I type…"), AskToListen) { Icon = "remember" },
             new(Speech.Of("Настройки", "Settings"), ShowSettings) { Icon = "settings", Dot = Services.HasUpdate ? Speech.Of("есть новая версия", "there is a new version") : null },
             new(Speech.Of("Выйти", "Exit"), Shutdown) { Separated = true },
         ];

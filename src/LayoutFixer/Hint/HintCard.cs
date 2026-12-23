@@ -11,10 +11,11 @@ namespace LayoutFixer.Hint;
 /// <summary>The picture of a hint: the flower, the word that is being corrected and one line below. Units of the window.</summary>
 internal sealed class HintCard
 {
-    private const double Left = 54, Middle = 22, NoteAt = 43, Flower = 26, Radius = 15, Row = 62;
+    private const double Left = 60, Middle = 22, NoteAt = 43, Flower = 30, Radius = 18, Row = 62;
     private const int Longest = 60;
     private static readonly RayPainter Painter = new();
-    private readonly Flower flower;
+    private readonly RayStroke[] petals;
+    private readonly RayStroke heart;
     private readonly double density;
     private readonly string before, after;
     private readonly double[] beforeWidths, afterWidths;
@@ -25,7 +26,8 @@ internal sealed class HintCard
     /// <param name="density">Pixels in a unit of this screen, for sharp letters.</param>
     internal HintCard(Flower flower, string before, string after, string note, double density)
     {
-        (this.flower, this.density) = (flower, density);
+        this.density = density;
+        (petals, heart) = Of(flower);
         (this.before, this.after) = (Short(before), Short(after));
         this.note = Text(note, "NoteSize", 13, "Muted");
         (beforeWidths, afterWidths) = (Widths(this.before), Widths(this.after));
@@ -35,18 +37,24 @@ internal sealed class HintCard
     /// <summary>Only words, nothing was corrected.</summary>
     internal HintCard(Flower flower, string message, double density)
     {
-        (this.flower, this.density) = (flower, density);
+        this.density = density;
+        (petals, heart) = Of(flower);
         (before, after, beforeWidths, afterWidths) = ("", "", [0], [0]);
         this.message = Text(message, "TextSize", 15, "Ink");
         this.message.MaxTextWidth = 320;
         Size = new(Math.Ceiling(Left + this.message.Width + 16), Math.Max(Row, Math.Ceiling(this.message.Height) + 24));
     }
 
-    internal Heart Home(double open)
+    private static (RayStroke[], RayStroke) Of(Flower flower)
     {
-        var ray = flower.Icon(24, new(open)).Single(ray => ray.Hero);
-        return new(Flower + ray.X * Radius, Size.Height / 2 + ray.Y * Radius, ray.Half * Radius, ray.Width * Radius);
+        var rays = RaySignShape.Of(flower, flower.IconRays);
+        return ([.. rays.Where(ray => !ray.Hero)], rays.Single(ray => ray.Hero));
     }
+
+    // The stem goes down below the box of the flower, so the flower stands a little higher.
+    private double FlowerY => Size.Height / 2 - 2;
+
+    internal Heart Home => new(Flower + heart.X * Radius, FlowerY + heart.Y * Radius, heart.Half * Radius, 2);
 
     internal Heart Cursor(double written)
     {
@@ -58,8 +66,7 @@ internal sealed class HintCard
     internal void Draw(DrawingContext canvas, HintFrame frame)
     {
         canvas.DrawRoundedRectangle(SceneLayer.BrushFor("Raised"), new Pen(SceneLayer.BrushFor("Line"), 1), new Rect(.5, .5, Size.Width - 1, Size.Height - 1), 9, 9);
-        Painter.Draw(canvas, new Rect(Flower - Radius, Size.Height / 2 - Radius, 2 * Radius, 2 * Radius),
-            flower.Icon(24, frame.Pose).Where(ray => !ray.Hero).Select(ray => new RayStroke(ray)), SceneLayer.PaletteOf());
+        Painter.Draw(canvas, new Rect(Flower - Radius, FlowerY - Radius, 2 * Radius, 2 * Radius), petals, SceneLayer.PaletteOf(), finest: RayPainter.Finest(petals.Length + 1));
         if (message != null) canvas.DrawText(message, new Point(Left, (Size.Height - message.Height) / 2));
         else
         {
