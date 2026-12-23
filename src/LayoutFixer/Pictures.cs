@@ -6,9 +6,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LayoutFixer.Hint;
 using LayoutFixer.Screens;
-using Palisadnik.Motion;
-using Palisadnik.Motion.Data;
-using Palisadnik.Wpf;
+using BusyGarden.Motion;
+using BusyGarden.Motion.Data;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer;
 
@@ -115,7 +115,7 @@ internal static class Pictures
             {
                 canvas.DrawRoundedRectangle(SceneLayer.BrushFor("Surface"), new Pen(SceneLayer.BrushFor("Line"), 1), new Rect(x + .5, .5, width - 1, height - 1), 9, 9);
                 var text = new FormattedText(word, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    new Typeface(Palisadnik.Wpf.Fonts.Text, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 18, SceneLayer.BrushFor("Ink"), 3);
+                    new Typeface(BusyGarden.Wpf.Fonts.Text, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 18, SceneLayer.BrushFor("Ink"), 3);
                 if (selected) canvas.DrawRectangle(new SolidColorBrush(Color.FromArgb(90, 120, 110, 240)), null, new Rect(x + 15, 14, text.Width + 4, text.Height + 2));
                 canvas.DrawText(text, new Point(x + 17, 15));
             }
@@ -123,7 +123,7 @@ internal static class Pictures
         Save(picture, new Size((2 * width + gap) * zoom, height * zoom), file);
     }
 
-    private static T Aside<T>(T window) where T : PalisadnikWindow
+    private static T Aside<T>(T window) where T : BusyGardenWindow
     {
         (window.WindowStartupLocation, window.Left, window.Top) = (WindowStartupLocation.Manual, -20000, 0);
         (window.ShowActivated, window.ShowInTaskbar, window.AppearOnShow) = (false, false, false);

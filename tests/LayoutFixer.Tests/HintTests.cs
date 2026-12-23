@@ -1,8 +1,8 @@
 using System.IO;
 using System.Windows;
 using LayoutFixer.Hint;
-using Palisadnik.Motion;
-using Palisadnik.Motion.Data;
+using BusyGarden.Motion;
+using BusyGarden.Motion.Data;
 using Xunit;
 
 namespace LayoutFixer.Tests;

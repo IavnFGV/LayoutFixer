@@ -67,7 +67,7 @@ def prepare():
     run('git', 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
     run('git', 'add', '-A', '--', 'BUILD', 'docs/releases')
     run('git', 'commit', '-m', f'Prepare v{full}')
-    run('git', 'tag', '-a', f'v{full}', '-m', f'Pocket Iris {full}')
+    run('git', 'tag', '-a', f'v{full}', '-m', f'Busy Iris {full}')
     run('git', 'push', '--atomic', 'origin', f'HEAD:{BRANCH}', f'refs/tags/v{full}')
     # A push made with the workflow's own token starts nothing, so the tagged run is started here.
     run('gh', 'workflow', 'run', 'release.yml', '--ref', f'v{full}')
@@ -103,7 +103,7 @@ def publish(folder):
             raise SystemExit(f'{tag} is already published and will not be changed')
     elif 'release not found' in found.stderr.lower():
         run('gh', 'release', 'create', tag, '--verify-tag', '--draft', '--notes-file', str(notes),
-            '--title', f'Pocket Iris {product()} (сборка {number():04d})')
+            '--title', f'Busy Iris {product()} (сборка {number():04d})')
     else:
         raise SystemExit('GitHub did not answer about the release, nothing is published')
     run('gh', 'release', 'upload', tag, str(setup), str(sums), '--clobber')  # Only a draft can get here.

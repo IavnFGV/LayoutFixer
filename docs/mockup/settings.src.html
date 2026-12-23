@@ -60,7 +60,7 @@ function paint(g,rays,cx,cy,unit,th,fill){g.lineCap='round';for(const r of[...ra
  g.globalAlpha=r.alpha??1;g.strokeStyle=`rgb(${color.map(Math.round)})`;g.lineWidth=Math.max(mix(1.5,r.hero?1.2:.45,fill),r.width*unit);g.beginPath();if(r.line){g.lineJoin='round';r.line.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](cx+x*unit,cy+y*unit));g.stroke();continue}g.moveTo(cx+(r.x-c*r.half)*unit,cy+(r.y-s*r.half)*unit);g.quadraticCurveTo(cx+(r.x-2*r.bend*s)*unit,cy+(r.y+2*r.bend*c)*unit,cx+(r.x+c*r.half)*unit,cy+(r.y+s*r.half)*unit);g.stroke()}}
 const actors=new Set();let last=0,asked=false;const wake=a=>{actors.add(a);if(!asked){asked=true;last=performance.now();requestAnimationFrame(loop)}};function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;for(const a of[...actors])if(!a(dt))actors.delete(a);actors.size?requestAnimationFrame(loop):asked=false}
 let rate=1;const live=[];
-// How the open iris lives: the same as IrisLife.cs of Palisadnik. In an icon the rainbow, in the header the three by turns.
+// How the open iris lives: the same as IrisLife.cs of BusyGarden. In an icon the rainbow, in the header the three by turns.
 const RAINBOW = ['ink', 'iris', 'berry', 'old', 'sea'].map(id => rgb(D.colors.pairs.find(p => p.id === id).icon.first));
 function glow(c,r){if(!r.rainbow)return c;const x=((r.hue%1)+1)%1*RAINBOW.length,i=Math.floor(x);return tone(c,tone(RAINBOW[i%RAINBOW.length],RAINBOW[(i+1)%RAINBOW.length],x-i),r.rainbow)}
 const LIFE={
@@ -68,7 +68,7 @@ const LIFE={
  wind:(t,long)=>flowerRays(F,216,{open:1,lean:.11*smooth(Math.min(t,long-t)/T('flight'))*Math.sin(2*Math.PI*t/T('lap'))}),
  petal:(t,long)=>{const lap=T('lap'),side=Math.floor(t/lap)%2?-1:1,age=t>=long?1:t%lap/lap,loose=clamp(age/.12),fall=clamp((age-.12)/.43),grow=smooth((age-.55)/.4),w=2*Math.PI,a=age<.55?side*(.1*Math.sin(w*loose)+.9*fall)+.2*Math.sin(w*fall):0,k=age<.55?1:Math.max(.02,grow),mx=age<.55?.16*Math.sin(w*fall):0,my=age<.55?.95*fall*fall+.1*fall:0;
   return RING.map(r=>{if(r.hero||r.side!==side)return r;const dx=(r.x-side*.35)*k,dy=(r.y+.02)*k;return{...r,x:side*.35+dx*Math.cos(a)-dy*Math.sin(a)+mx,y:-.02+dx*Math.sin(a)+dy*Math.cos(a)+my,angle:r.angle+a,half:r.half*k,bend:r.bend*k,alpha:age<.55?1-smooth(fall):grow}})}};
-// The engine: a hero moves only along the rows of its table, motion.json, as HeroMotion of Palisadnik does.
+// The engine: a hero moves only along the rows of its table, motion.json, as HeroMotion of BusyGarden does.
 class Hero{constructor(code){this.table=MOTION.heroes.find(h=>h.code===code);this.state='дома';this.t=0;this.long=0}
  send(cause,event){const row=this.table.transitions.find(r=>r.from===this.state&&r.cause===cause&&r.event===event);if(!row)return false;this.left?.();this.state=row.to;this.long=row.timing?T(row.timing):0;this.t=0;return true}
  get part(){return this.long?clamp(this.t/this.long):1}

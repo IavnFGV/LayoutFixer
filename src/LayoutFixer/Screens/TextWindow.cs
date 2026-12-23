@@ -2,12 +2,12 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using Palisadnik.Wpf;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer.Screens;
 
 /// <summary>Type on the left, read on the right.</summary>
-internal sealed class TextWindow : PalisadnikWindow
+internal sealed class TextWindow : BusyGardenWindow
 {
     private readonly TextBlock poke = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Border bar = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 12) };
@@ -28,7 +28,7 @@ internal sealed class TextWindow : PalisadnikWindow
         AutomationProperties.SetName(swap, (string)swap.ToolTip);
         swap.Click += (_, _) => { Input.Text = Output.Text; Input.SelectAll(); Input.Focus(); };
         var copy = new Button { Content = Speech.Of("Копировать", "Copy") };
-        Palisadnik.Wpf.Sign.SetIcon(copy, "copy");
+        BusyGarden.Wpf.Sign.SetIcon(copy, "copy");
         copy.Click += (_, _) => { if (Output.Text != "") Windows32.ClipboardText.Set(Output.Text); };
 
         var target = new ComboBox { MinWidth = 150, VerticalAlignment = VerticalAlignment.Center };

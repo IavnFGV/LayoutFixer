@@ -1,4 +1,4 @@
-"""Puts the data and the font of palisadnik into one page: python -X utf8 build.py <folder of palisadnik>"""
+"""Puts the data and the font of busy-garden into one page: python -X utf8 build.py <folder of busy-garden>"""
 import base64
 import pathlib
 import sys

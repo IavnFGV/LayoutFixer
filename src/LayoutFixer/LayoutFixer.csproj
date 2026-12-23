@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\palisadnik\src\Palisadnik.Wpf\Palisadnik.Wpf.csproj" />
+    <ProjectReference Include="..\..\busy-garden\src\BusyGarden.Wpf\BusyGarden.Wpf.csproj" />
     <EmbeddedResource Include="Hint\hero.json" LogicalName="hero.json" />
     <EmbeddedResource Include="icons.json" LogicalName="icons.json" />
     <InternalsVisibleTo Include="LayoutFixer.Tests" />

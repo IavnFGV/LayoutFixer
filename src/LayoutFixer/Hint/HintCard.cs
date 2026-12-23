@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
-using Palisadnik.Motion;
-using Palisadnik.Motion.Data;
-using Palisadnik.Wpf;
+using BusyGarden.Motion;
+using BusyGarden.Motion.Data;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer.Hint;
 
