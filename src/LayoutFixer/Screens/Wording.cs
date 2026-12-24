@@ -4,7 +4,7 @@ using BusyGarden.Wpf;
 
 namespace LayoutFixer.Screens;
 
-/// <summary>{w:Text key} for windows that are made in code: the text changes together with the language.</summary>
+/// <summary>The markup extension w:Text for windows that are made in code: the text changes together with the language.</summary>
 internal static class Wording
 {
     internal static T Say<T>(this T element, DependencyProperty property, string key) where T : DependencyObject
