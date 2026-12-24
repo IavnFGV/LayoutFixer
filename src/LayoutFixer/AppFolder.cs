@@ -41,4 +41,12 @@ internal static class AppFolder
             return;
         }
     }
+
+    /// <summary>The newest spoiled copy, as long as nothing was saved in its place. It is asked from the disk, so the next start knows it too.</summary>
+    internal static string? InsteadOf(string name)
+    {
+        if (File.Exists(Of(name)) || !Directory.Exists(Path)) return null;
+        var (start, end) = (System.IO.Path.GetFileNameWithoutExtension(name), System.IO.Path.GetExtension(name));
+        return Directory.GetFiles(Path, $"{start}.broken-*{end}").OrderBy(file => file.Length).ThenBy(file => file, StringComparer.Ordinal).LastOrDefault();
+    }
 }

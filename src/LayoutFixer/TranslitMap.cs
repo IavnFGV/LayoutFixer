@@ -8,7 +8,9 @@ namespace LayoutFixer;
 
 public static class TranslITMap
 {
-    static string ConfigPath => AppFolder.Of("transliteration.json");
+    const string FileName = "transliteration.json";
+
+    static string ConfigPath => AppFolder.Of(FileName);
 
     public static List<string> Layouts { get; set; } = new();
     public static List<string[]> Map { get; set; } = new();
@@ -16,36 +18,59 @@ public static class TranslITMap
 
     public static string ConfigFilePath => ConfigPath;
 
+    /// <summary>The spoiled table of the user while the usual one works instead of it.</summary>
+    internal static string? SpoiledFilePath => AppFolder.InsteadOf(FileName);
+
     static TranslITMap() => Reload();
 
     public static void Reload()
     {
-        if (File.Exists(ConfigPath))
+        try
         {
-            try
+            if (ReadOrPutAside() is { Layouts: { } layouts, Map: { Count: > 0 } map } cfg)
             {
-                var cfg =
-                    JsonSerializer.Deserialize<TranslitConfig>(
-                        File.ReadAllText(ConfigPath)
-                    );
+                Layouts = layouts;
+                Map = map;
+                TargetLayout = cfg.TargetLayout;
 
-                if (cfg != null && cfg.Map.Count > 0)
-                {
-                    Layouts = cfg.Layouts;
-                    Map = cfg.Map;
-                    TargetLayout = cfg.TargetLayout;
-
-                    return;
-                }
+                return;
             }
-            catch { }
         }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
 
         LoadDefault();
     }
 
+    /// <returns>Null when there is no table in the file; a spoiled file is put aside.</returns>
+    static TranslitConfig? ReadOrPutAside()
+    {
+        if (!File.Exists(ConfigPath)) return null;
+
+        var cfg = Parse(File.ReadAllText(ConfigPath));
+        if (cfg == null) AppFolder.PutAside(FileName);
+
+        return cfg;
+    }
+
+    static TranslitConfig? Parse(string text)
+    {
+        try
+        {
+            var cfg = JsonSerializer.Deserialize<TranslitConfig>(text);
+
+            return cfg is { Layouts: not null, Map: not null }
+                && cfg.Layouts.All(name => name != null)
+                && cfg.Map.All(row => row != null && row.All(letter => letter != null))
+                    ? cfg
+                    : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
     public static void Save()
     {
+        ReadOrPutAside(); // The start may have failed to move a spoiled file. If it still cannot be moved, nothing is written over it.
+
         var cfg = new TranslitConfig
         {
             Layouts = Layouts,
@@ -249,10 +274,10 @@ public static class TranslITMap
 public class TranslitConfig
 {
     [JsonPropertyName("layouts")]
-    public List<string> Layouts { get; set; } = new();
+    public List<string>? Layouts { get; set; }
 
     [JsonPropertyName("map")]
-    public List<string[]> Map { get; set; } = new();
+    public List<string[]>? Map { get; set; }
 
     [JsonPropertyName("targetLayout")]
     public string? TargetLayout { get; set; } = null;

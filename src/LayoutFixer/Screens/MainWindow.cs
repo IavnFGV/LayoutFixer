@@ -46,7 +46,9 @@ internal sealed class MainWindow : BusyGardenWindow
         Moves.SetPages(pages, true);
         Add("fix", "sections.correction", Scroll(Correction()));
         Add("remember", "sections.typed", Scroll(Typed()));
-        Add("table", "sections.table", new TablePage());
+        var table = new TablePage();
+        Keep(table.Refresh);
+        Add("table", "sections.table", table);
         Add("view", "sections.view", Scroll(Look()));
         var update = Add("update", "sections.update", updates, dot);
         Add("write", "sections.write", feedback);
