@@ -77,7 +77,15 @@ try {
     $journal = Get-Content "$env:LOCALAPPDATA\LayoutFixer\events.jsonl" -Raw -Encoding UTF8
     $journal | Out-Host
     Check ($journal -match 'fix_layout' -and $journal -notmatch 'crash|ghbdtn' -and -not $journal.Contains($hello)) 'the journal knows about it, but not the text'
-    Leave $window 'it leaves when the installer asks'
+    [void]$window.CloseMainWindow()
+    foreach ($i in 1..40) { $window.Refresh(); if ($window.MainWindowHandle -eq [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
+    Check (-not $window.HasExited -and $window.MainWindowHandle -eq [IntPtr]::Zero) 'the cross only hides the window'
+    $second = Start-Process $exe -PassThru
+    Check ($second.WaitForExit(30000)) 'a second start does not stay'
+    Wait-Window $window 'it shows the window of the first one'
+    [void]$window.CloseMainWindow()
+    Start-Sleep 2
+    Leave $window 'it leaves when the installer asks, with the window hidden'
 
     '{"HotkeyModifiers":6,"HotkeyVk":120}' | Set-Content "$demoData\settings.json" -Encoding ASCII
     'old' | Set-Content "$app\app\old-module.dll"
@@ -126,6 +134,7 @@ try {
     $null = $window.Handle
     Wait-Window $window 'and it is on the screen'
     Check ((Get-Item $exe).VersionInfo.ProductVersion.StartsWith((Get-Version $next))) 'it is the next build'
+    Check (Test-Path "$app\LICENSE") 'the licence of the program is there'
     Check (-not (Test-Path -LiteralPath $receipt)) 'it has read how the update ended'
     Check (-not (Test-Path "$app\app\old-module.dll")) 'files of the old version are gone'
     $links = @($names | ForEach-Object { "$menu\$_" } | Where-Object { Test-Path $_ } | Get-ChildItem -Filter *.lnk)

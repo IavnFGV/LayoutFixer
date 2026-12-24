@@ -12,6 +12,9 @@ internal sealed class HotkeyBox : TextBox
     private readonly App app;
     private bool choosing;
 
+    /// <summary>The old combination is let go, a new one is awaited.</summary>
+    internal bool Choosing => choosing;
+
     /// <summary>It is known whether Windows gave us the combination.</summary>
     internal event Action? Chosen;
 
@@ -21,7 +24,7 @@ internal sealed class HotkeyBox : TextBox
         (IsReadOnly, Width, HorizontalAlignment, Text) = (true, 240, HorizontalAlignment.Left, app.Settings.HotkeyDisplayName());
         SetResourceReference(StyleProperty, "Field");
         InputMethod.SetIsInputMethodEnabled(this, false);
-        AutomationProperties.SetName(this, Speech.Of("Сочетание клавиш", "Key combination"));
+        this.Say(AutomationProperties.NameProperty, "keys.title");
         GotKeyboardFocus += (_, _) =>
         {
             if (!app.Demo) app.Keys.Release();
@@ -31,7 +34,7 @@ internal sealed class HotkeyBox : TextBox
         LostKeyboardFocus += (_, _) => Finish();
     }
 
-    private static string Ask => Speech.Of("Нажмите новое сочетание…", "Press a new combination…");
+    private static string Ask => Speech.Text("keys.press");
 
     private static int Held => (System.Windows.Input.Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? AppSettings.Control : 0)
         | (System.Windows.Input.Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? AppSettings.Alt : 0)
@@ -48,7 +51,7 @@ internal sealed class HotkeyBox : TextBox
         e.Handled = true;
         if (key == Key.Escape) { Finish(); System.Windows.Input.Keyboard.ClearFocus(); }
         else if (IsModifier(key)) Hold();
-        else if (Held == 0) Text = Speech.Of("Нужна ещё Ctrl, Alt или Shift", "Ctrl, Alt or Shift is needed too");
+        else if (Held == 0) Text = Speech.Text("keys.more");
         else
         {
             (app.Settings.HotkeyModifiers, app.Settings.HotkeyVk) = (Held, KeyInterop.VirtualKeyFromKey(key));
@@ -65,6 +68,12 @@ internal sealed class HotkeyBox : TextBox
     }
 
     private void Hold() => Text = Held == 0 ? Ask : string.Join("+", AppSettings.Names(Held)) + "+…";
+
+    /// <summary>The settings may have changed elsewhere.</summary>
+    internal void Refresh()
+    {
+        if (!choosing) Text = app.Settings.HotkeyDisplayName();
+    }
 
     private void Finish()
     {

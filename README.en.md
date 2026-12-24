@@ -40,7 +40,7 @@ If you have LayoutFixer 0.6, close it: only one program can own the key combinat
 
 - **Correction:** the key combination, the hint near the corrected word, starting with Windows.
 - **Typed text:** remembering what you type and how much of it, from 50 to 500 letters.
-- **Look:** light or dark, colors, language (English, Russian), animation.
+- **Look:** light or dark, colors, language (English, Russian), animation. The language changes at once, in open windows too. At the bottom is **“Restore the settings”**: all settings become as after the first start, your table of letters stays.
 
 Under the mouse the icon of a section gathers into an iris, a rainbow runs along its petals, and it becomes itself again.
 
@@ -48,11 +48,13 @@ In the **table of letters** a row holds the letters of one key in different layo
 
 ![Table of letters](docs/images/en/table.png)
 
-The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed.
+The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed. If the file of the settings gets spoiled, Busy Iris opens with the usual ones and keeps the spoiled file beside: `settings.broken-1.json`.
+
+The cross only hides the window. “Exit” in the menu near the clock ends the program.
 
 ## Updates, feedback and your texts
 
-- **Update:** the program shows the installed version, the new one and what has changed, with a button to update. It asks GitHub only for the list of versions.
+- **Update:** the program shows the installed version, the new one and what has changed, with a button to update. After the start and then once a day it asks GitHub for the list of versions and nothing else; you can turn this off there. It downloads and installs only when you press the button.
 - **Write to the developer:** a message is sent only when you press the button, and you see everything in it first. If it cannot be sent, an archive is saved to the disk.
 - **What you type** is remembered only if you agreed: the last letters, in memory, until `Enter`, a click, an arrow key or another window. A password you type stays in memory until then too. It is off by default.
 - **Texts** are not saved and not sent anywhere. The journal holds only the time, the length of the text and the layout. LayoutFixer 0.6 wrote the texts themselves to `layoutfixer.log` in the user's folder; you can delete that file in the section “Correction”.
@@ -75,4 +77,6 @@ dotnet run --project src/LayoutFixer -- --shot pictures # pictures of the window
 ./package.ps1 -Fast                                     # a trial installer in dist
 ```
 
-GitHub checks every push: tests, building the installer, installing, updating and removing. A release is started by hand: Actions → Release. Libraries of others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+GitHub checks every push: tests, building the installer, installing, updating and removing. A release is started by hand: Actions → Release.
+
+The licence is [AGPL-3.0](LICENSE). Libraries of others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

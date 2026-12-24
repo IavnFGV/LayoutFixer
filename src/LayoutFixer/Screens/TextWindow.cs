@@ -9,31 +9,31 @@ namespace LayoutFixer.Screens;
 /// <summary>Type on the left, read on the right.</summary>
 internal sealed class TextWindow : BusyGardenWindow
 {
-    private readonly TextBlock poke = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock poke = new TextBlock { TextWrapping = TextWrapping.Wrap }.Say(TextBlock.TextProperty, "hand.no-keys");
     private readonly Border bar = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 12) };
     private readonly DispatcherTimer hide = new() { Interval = TimeSpan.FromSeconds(4) };
 
-    internal TextBox Input { get; } = Field(Speech.Of("Исходный текст", "Your text"));
-    internal TextBox Output { get; } = Field(Speech.Of("Исправленный текст", "Corrected text"));
+    internal TextBox Input { get; } = Field("hand.input");
+    internal TextBox Output { get; } = Field("hand.output");
 
     internal TextWindow()
     {
-        Title = Speech.Of("Исправить вручную", "Correct by hand");
+        this.Say(TitleProperty, "menu.by-hand");
         (Width, Height, MinWidth, MinHeight) = (720, 340, 480, 300);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Sign = new FlowerSign { BloomOnHover = true };
         Output.IsReadOnly = true;
 
-        var swap = new Button { Content = "⇄", Width = 40, Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Speech.Of("Перенести результат налево", "Move the result to the left") };
-        AutomationProperties.SetName(swap, (string)swap.ToolTip);
+        var swap = new Button { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }.Say(ToolTipProperty, "hand.to-left").Say(AutomationProperties.NameProperty, "hand.to-left");
+        BusyGarden.Wpf.Sign.SetIcon(swap, "to-left");
         swap.Click += (_, _) => { Input.Text = Output.Text; Input.SelectAll(); Input.Focus(); };
-        var copy = new Button { Content = Speech.Of("Копировать", "Copy") };
+        var copy = new Button().Say(ContentProperty, "hand.copy");
         BusyGarden.Wpf.Sign.SetIcon(copy, "copy");
         copy.Click += (_, _) => { if (Output.Text != "") Windows32.ClipboardText.Set(Output.Text); };
 
         var target = new ComboBox { MinWidth = 150, VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(target, Speech.Of("В какую раскладку", "To which layout"));
-        target.Items.Add(Speech.Of("Сама определит", "Automatic"));
+        target.Say(AutomationProperties.NameProperty, "hand.which-layout");
+        target.Items.Add(new ComboBoxItem().Say(ContentProperty, "hand.automatic"));
         foreach (var layout in TranslITMap.Layouts) target.Items.Add(layout);
         target.SelectedIndex = TranslITMap.TargetLayout == null ? 0 : Math.Max(0, TranslITMap.Layouts.IndexOf(TranslITMap.TargetLayout) + 1);
         target.SelectionChanged += (_, _) =>
@@ -52,7 +52,7 @@ internal sealed class TextWindow : BusyGardenWindow
         foreach (var part in new UIElement[] { Input, swap, Output }) fields.Children.Add(part);
 
         var below = new DockPanel { Margin = new Thickness(0, 12, 0, 0), LastChildFill = false };
-        var label = new TextBlock { Text = Speech.Of("В раскладку", "To layout"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlock { Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }.Say(TextBlock.TextProperty, "hand.to-layout");
         label.SetResourceReference(StyleProperty, "BodyText");
         DockPanel.SetDock(copy, Dock.Right);
         foreach (var part in new UIElement[] { copy, label, target }) below.Children.Add(part);
@@ -72,18 +72,16 @@ internal sealed class TextWindow : BusyGardenWindow
     /// <summary>The key combination was pressed right here.</summary>
     internal void Poke()
     {
-        poke.Text = Speech.Of("Здесь ничего нажимать не нужно: пишите слева, справа сразу будет исправленный текст.", "No need to press anything here: type on the left, the corrected text is on the right at once.");
         bar.Visibility = Visibility.Visible;
         hide.Stop();
         hide.Start();
         Input.Focus();
     }
 
-    private static TextBox Field(string name)
+    private static TextBox Field(string key)
     {
         var field = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Top };
         field.SetResourceReference(StyleProperty, "Field");
-        AutomationProperties.SetName(field, name);
-        return field;
+        return field.Say(AutomationProperties.NameProperty, key);
     }
 }

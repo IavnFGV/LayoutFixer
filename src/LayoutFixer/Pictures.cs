@@ -63,6 +63,14 @@ internal static class Pictures
                     await Settle();
                     Save(window, Path.Combine(folder, $"section-{section}-{name}.png"));
                 }
+                (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+                foreach (var section in Enumerable.Range(0, window.Count))
+                {
+                    window.Section = section;
+                    await Settle();
+                    if (section == 3) { window.AskToReset(); await Settle(); }
+                    Save(window, Path.Combine(folder, $"narrow-{section}-{name}.png"));
+                }
                 window.CloseForGood();
                 var text = Aside(new TextWindow());
                 text.Input.Text = "yt pf,elm regbnm vjkjrj";
@@ -72,9 +80,9 @@ internal static class Pictures
                 Before(flower, Path.Combine(folder, $"readme-hint-{name}.png"));
                 app.Fill();
                 foreach (var (part, moment) in new[] { ("start", .3), ("middle", 1.0), ("back", 1.85), ("end", 10.0) })
-                    Card(new HintCard(flower, "ghbdtn", "привет", Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), 2), moment, Path.Combine(folder, $"hint-{part}-{name}.png"));
-                Card(new HintCard(flower, App.Question("ghbdtn", Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?")), 2), null, Path.Combine(folder, $"hint-question-{name}.png"));
-                Card(new HintCard(flower, Speech.Of("Сначала скопируйте текст, потом нажмите Ctrl+Alt+F8.", "Copy a text first, then press Ctrl+Alt+F8."), 2), null, Path.Combine(folder, $"hint-words-{name}.png"));
+                    Card(new HintCard(flower, "ghbdtn", "привет", Speech.Text("hint.paste"), 2), moment, Path.Combine(folder, $"hint-{part}-{name}.png"));
+                Card(new HintCard(flower, App.Question("ghbdtn", Speech.Text("hint.nothing-selected"), Speech.Text("hint.correct-clipboard")), 2), null, Path.Combine(folder, $"hint-question-{name}.png"));
+                Card(new HintCard(flower, Speech.Text("hint.select-or-copy", app.Settings.HotkeyDisplayName()), 2), null, Path.Combine(folder, $"hint-words-{name}.png"));
             }
     }
 
@@ -103,7 +111,7 @@ internal static class Pictures
             canvas.DrawLine(arrow, new Point(middle - 12, y), new Point(middle + 12, y));
             canvas.DrawLine(arrow, new Point(middle + 6, y - 6), new Point(middle + 12, y));
             canvas.DrawLine(arrow, new Point(middle + 6, y + 6), new Point(middle + 12, y));
-            var card = new HintCard(flower, "ghbdtn", "привет", Speech.Of("Исправлено", "Corrected"), 3);
+            var card = new HintCard(flower, "ghbdtn", "привет", Speech.Text("hint.corrected"), 3);
             var motion = new HintMotion(new RayMotion { User = true, System = true });
             motion.Stay(card.Home);
             canvas.PushTransform(new TranslateTransform(width + gap + 16, 52));
@@ -123,7 +131,7 @@ internal static class Pictures
         Save(picture, new Size((2 * width + gap) * zoom, height * zoom), file);
     }
 
-    private static T Aside<T>(T window) where T : BusyGardenWindow
+    internal static T Aside<T>(T window) where T : BusyGardenWindow
     {
         (window.WindowStartupLocation, window.Left, window.Top) = (WindowStartupLocation.Manual, -20000, 0);
         (window.ShowActivated, window.ShowInTaskbar, window.AppearOnShow) = (false, false, false);

@@ -28,4 +28,17 @@ internal static class AppFolder
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         return true;
     }
+
+    /// <summary>A spoiled file stays beside the new one under a free name, so an older spoiled one is kept too.</summary>
+    internal static void PutAside(string name)
+    {
+        var (start, end) = (System.IO.Path.GetFileNameWithoutExtension(name), System.IO.Path.GetExtension(name));
+        for (var number = 1; number < 1000; number++)
+        {
+            var kept = Of($"{start}.broken-{number}{end}");
+            if (File.Exists(kept)) continue;
+            File.Move(Of(name), kept);
+            return;
+        }
+    }
 }

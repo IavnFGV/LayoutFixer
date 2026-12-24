@@ -18,7 +18,7 @@ if ($env:REPORT_HUB_UPLOAD_TOKEN) {
     [IO.File]::WriteAllText("$payload\app\report-hub.json", $hub)
 }
 Copy-Item installer\processes.ps1, installer\update.ps1 "$payload\installer"
-Copy-Item THIRD-PARTY.md $payload
+Copy-Item LICENSE, THIRD-PARTY.md $payload
 $compiler = & ./installer/fetch-inno.ps1 | Select-Object -Last 1
 $options = @('/Qp', "/DVersion=$full", "/DPayload=$payload", "/O$folder")
 if ($Fast) { $options += '/DTrial' }

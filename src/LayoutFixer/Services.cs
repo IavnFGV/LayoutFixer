@@ -6,9 +6,10 @@ using BusyGarden.Support;
 namespace LayoutFixer;
 
 /// <summary>Updates, the journal and messages to the developer.</summary>
-internal sealed class Services
+internal sealed class Services : IDisposable
 {
     private readonly Journal journal;
+    private readonly UpdateSchedule schedule;
 
     internal AppInfo App { get; }
     internal UpdateChecker Checker { get; }
@@ -19,7 +20,8 @@ internal sealed class Services
     /// <summary>It has become known whether there is a new version.</summary>
     internal event Action? Checked;
 
-    internal Services(bool demo)
+    /// <param name="daily">Whether the user lets it look for a new version by itself.</param>
+    internal Services(bool demo, Func<bool> daily)
     {
         var folder = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
         App = AppInfo.From(typeof(Services).Assembly, "pocket-iris", "IavnFGV/pocket-iris", "PocketIris", AppFolder.Path, "{6E0B7C52-3F0E-4C57-9B1B-6C7D5A3E4F18}") with
@@ -30,6 +32,8 @@ internal sealed class Services
         };
         journal = new Journal(App);
         Checker = new UpdateChecker(App);
+        schedule = new UpdateSchedule(Checker, daily);
+        schedule.Checked += Told;
         Download = new UpdateDownload(App, journal);
         Install = new UpdateInstall(App, journal, demo);
         Feedback = new Feedback(App, journal);
@@ -37,13 +41,13 @@ internal sealed class Services
 
     internal bool HasUpdate => Checker.State == UpdateState.Available;
 
-    /// <summary>Once after the start, without words if there is no network.</summary>
-    internal async Task CheckQuietly()
+    /// <summary>After the start and then once a day, without words if there is no network.</summary>
+    internal void CheckDaily()
     {
-        if (!App.Version.Released) return;
-        await Checker.CheckAsync();
-        Told();
+        if (App.Version.Released) schedule.Start();
     }
+
+    public void Dispose() => schedule.Dispose();
 
     internal void Told() => Checked?.Invoke();
 

@@ -20,16 +20,30 @@ public sealed class AppSettings
     public string Theme { get; set; } = "System";
     public string Language { get; set; } = "System";
     public string? Pair { get; set; }
+    /// <summary>Look for a new version once a day.</summary>
+    public bool CheckUpdates { get; set; } = true;
+    /// <summary>Whether Windows started the program at its first start: the installer asks about it. Null when nobody wrote it down.</summary>
+    public bool? StartedWithWindows { get; set; }
 
     public static AppSettings Load()
     {
         try
         {
             var file = AppFolder.Of("settings.json");
-            if (File.Exists(file)) return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file)) ?? new();
+            if (!File.Exists(file)) return new();
+            if (Read(File.ReadAllText(file)) is { } settings) return settings;
+            AppFolder.PutAside("settings.json");
+            var usual = new AppSettings();
+            usual.Save(); // Without the file the next start would be taken for the very first one.
+            return usual;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { }
-        return new();
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return new(); }
+    }
+
+    private static AppSettings? Read(string text)
+    {
+        try { return JsonSerializer.Deserialize<AppSettings>(text); }
+        catch (JsonException) { return null; }
     }
 
     /// <returns>False when the disk did not take it: the choice lasts until the program ends.</returns>
