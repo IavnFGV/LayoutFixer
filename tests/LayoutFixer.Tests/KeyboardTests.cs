@@ -17,10 +17,6 @@ namespace LayoutFixer.Tests;
 [Collection("Folder")]
 public sealed class KeyboardTests(Screen screen)
 {
-    /// <summary>What Busy Garden 0.7.0 does not do yet. The lists are exact: with a new version they must become shorter.</summary>
-    private static readonly string[] Header = ["no frame: Button «Закрыть окно» PART_Close", "no frame: Button «Свернуть окно» PART_Hide"];
-    private const string Attach = "cut: Button «Прикрепить скриншот» AttachButton", Link = "cut: Button «Исходный код» ";
-
     [OnGitHubFact]
     public void TabGoesThroughEverySection() => screen.Run(app =>
     {
@@ -29,9 +25,8 @@ public sealed class KeyboardTests(Screen screen)
         {
             window.Section = section;
             if (section == 3) window.AskToReset();
-            string[] known = [.. Header, .. section switch { 5 => new[] { Attach }, 6 => [Link], _ => [] }];
             var found = Around(window);
-            Assert.True(known.Order().SequenceEqual(found.Order()), $"{section}:\n{string.Join("\n", found)}");
+            Assert.True(!found.Any(), $"{section}:\n{string.Join("\n", found)}");
         }
         window.Close();
     });
@@ -40,7 +35,7 @@ public sealed class KeyboardTests(Screen screen)
     public void WindowForTypingWorksWithoutMouse() => screen.Run(_ =>
     {
         var window = Pictures.Aside(new TextWindow());
-        Assert.Equal(Header[..1], Around(window));
+        Assert.Empty(Around(window));
         window.Input.Text = "ghbdtn";
         Named<Button>(window, "Перенести результат налево").Focus();
         Press(window, Key.Enter);

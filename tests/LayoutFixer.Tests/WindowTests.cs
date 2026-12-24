@@ -69,8 +69,7 @@ public sealed class WindowTests(Screen screen)
     private static HashSet<string> Texts(DependencyObject root)
     {
         var found = new HashSet<string>();
-        // Not the header: its two buttons come from Busy Garden 0.7.0 and keep the first language.
-        if (root is Window window) (root, _) = ((DependencyObject)window.Content, found.Add(window.Title));
+        if (root is Window window) found.Add(window.Title);
         void Look(DependencyObject at)
         {
             if (at is TextBlock block) found.Add(block.Text);
