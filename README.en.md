@@ -48,7 +48,7 @@ In the **table of letters** a row holds the letters of one key in different layo
 
 ![Table of letters](docs/images/en/table.png)
 
-The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed. If the file of the settings gets spoiled, Busy Iris opens with the usual ones and keeps the spoiled file beside: `settings.broken-1.json`.
+The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed. If the file of the settings or of the table gets spoiled, Busy Iris opens with the usual ones and keeps the spoiled file beside: `settings.broken-1.json` or `transliteration.broken-1.json`. The section “Table of letters” tells about the table.
 
 The cross only hides the window. “Exit” in the menu near the clock ends the program.
 

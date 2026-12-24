@@ -63,6 +63,7 @@
   "table.name-needed": "Type the name of a layout, for example de.",
   "table.name-taken": "There is such a layout already.",
   "table.saved": "Saved.",
+  "table.spoiled": "The file with your table is spoiled, so the usual table works now. The spoiled file is kept here: {0}. This message goes away when you save the table.",
   "table.not-saved": "Could not write the table to the disk.",
   "view.theme": "Theme and colors",
   "view.as-windows": "As in Windows",

@@ -13,6 +13,8 @@ internal sealed class TablePage : DockPanel
     private readonly StackPanel rows = new();
     private readonly TextBlock said = Words(null, "NoteText");
     private readonly TextBox newLayout = new() { Width = 70, MaxLength = 12 };
+    private readonly TextBlock spoiled = Words(null, "BodyText");
+    private readonly Border warning = new() { Margin = new Thickness(0, 0, 0, 10) };
     private List<string> layouts = [];
 
     internal TablePage()
@@ -22,6 +24,9 @@ internal sealed class TablePage : DockPanel
         var about = Words("table.about", "NoteText");
         about.Margin = new Thickness(0, 4, 0, 10);
         head.Children.Add(about);
+        warning.Child = spoiled;
+        warning.SetResourceReference(StyleProperty, "WarningBar");
+        head.Children.Add(warning);
         SetDock(head, Dock.Top);
 
         var restore = Button("table.restore");
@@ -54,6 +59,15 @@ internal sealed class TablePage : DockPanel
         Children.Add(foot);
         Children.Add(new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         Read();
+        Refresh();
+    }
+
+    /// <summary>Tells about a spoiled table until another one is saved.</summary>
+    internal void Refresh()
+    {
+        var file = TranslITMap.SpoiledFilePath;
+        warning.Visibility = file == null ? Visibility.Collapsed : Visibility.Visible;
+        spoiled.Text = file == null ? "" : Speech.Text("table.spoiled", file);
     }
 
     /// <returns>False when the disk did not take the table.</returns>
@@ -132,7 +146,11 @@ internal sealed class TablePage : DockPanel
         Tell(Keep());
     }
 
-    private void Tell(bool kept) => said.Say(TextBlock.TextProperty, kept ? "table.saved" : "table.not-saved");
+    private void Tell(bool kept)
+    {
+        said.Say(TextBlock.TextProperty, kept ? "table.saved" : "table.not-saved");
+        Refresh();
+    }
 
     private void Scroll() => (rows.Parent as ScrollViewer)?.ScrollToEnd();
 
