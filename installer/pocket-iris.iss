@@ -4,9 +4,9 @@
 AppId={{6E0B7C52-3F0E-4C57-9B1B-6C7D5A3E4F18}
 AppName={cm:Iris}
 AppVersion={#Version}
-AppVerName={cm:Iris} {#Version}
+AppVerName={cm:IrisFixes}, {#Version}
 AppPublisher=IavnFGV
-VersionInfoDescription=Busy Iris {#Version}
+VersionInfoDescription=Busy Iris – fixes the keyboard layout, {#Version}
 DefaultDirName={localappdata}\Programs\PocketIris
 DisableDirPage=no
 DisableProgramGroupPage=yes
@@ -27,7 +27,7 @@ SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=..\src\LayoutFixer\app.ico
 UninstallDisplayIcon={app}\app\LayoutFixer.exe
-UninstallDisplayName={cm:Iris}
+UninstallDisplayName={cm:IrisFixes}
 SetupLogging=yes
 ; Windows' own "close the applications" would also offer to close an editor or a browser.
 CloseApplications=no
@@ -37,9 +37,15 @@ RestartApplications=no
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+ru.SetupWindowTitle=Установка: %1 – исправляет раскладку
+en.SetupWindowTitle=Setup: %1 – fixes the keyboard layout
+
 [CustomMessages]
 ru.Iris=Ирис
 en.Iris=Busy Iris
+ru.IrisFixes=Ирис – исправляет раскладку
+en.IrisFixes=Busy Iris – fixes the keyboard layout
 ru.Autostart=Запускать Ирис вместе с Windows
 en.Autostart=Start Busy Iris with Windows
 ru.Demo=Ирис, показ без сочетания клавиш

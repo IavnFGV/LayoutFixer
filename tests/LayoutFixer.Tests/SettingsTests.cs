@@ -43,6 +43,24 @@ public sealed class SettingsTests : IDisposable
         Directory.CreateDirectory(AppFolder.Path);
         File.WriteAllText(AppFolder.Of("settings.json"), text);
         Assert.Equal("Ctrl+Alt+F8", AppSettings.Load().HotkeyDisplayName());
+        Assert.Equal(text, File.ReadAllText(AppFolder.Of("settings.broken-1.json")));
+        Assert.False(AppFolder.MoveIn([])); // Not the very first start.
+    }
+
+    [Fact]
+    public void SpoiledSettingsAreAllKept()
+    {
+        Directory.CreateDirectory(AppFolder.Path);
+        foreach (var text in new[] { "{ first", "null", """{ "HotkeyVk": "third" }""" })
+        {
+            File.WriteAllText(AppFolder.Of("settings.json"), text);
+            var settings = AppSettings.Load();
+            settings.HotkeyVk = 0x4B;
+            Assert.True(settings.Save());
+            Assert.Equal("Ctrl+Alt+K", AppSettings.Load().HotkeyDisplayName());
+        }
+        Assert.Equal(["{ first", "null", """{ "HotkeyVk": "third" }"""], Enumerable.Range(1, 3).Select(number => File.ReadAllText(AppFolder.Of($"settings.broken-{number}.json"))));
+        Assert.Equal(4, Directory.GetFiles(AppFolder.Path).Length);
     }
 
     [Fact]
@@ -56,7 +74,7 @@ public sealed class SettingsTests : IDisposable
     public void JournalNeverHoldsTheText()
     {
         Directory.CreateDirectory(AppFolder.Path);
-        var services = new Services(demo: true);
+        var services = new Services(demo: true, () => false);
         services.Log(new Correction("ghbdtn-secret", "привет-secret", "ru", null));
         try { throw new InvalidOperationException("secret"); }
         catch (Exception error) { services.Log("fix_layout", error); }

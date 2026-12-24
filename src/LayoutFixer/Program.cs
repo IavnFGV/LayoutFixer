@@ -1,4 +1,5 @@
 using System.Windows;
+using BusyGarden.Wpf;
 
 namespace LayoutFixer;
 
@@ -7,6 +8,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] arguments)
     {
+        Speech.Load(typeof(App).Assembly);
         var demo = arguments.Contains("--demo");
         if (demo) AppFolder.Path = AppFolder.Of("demo");
         if (arguments is ["--shot", var folder, ..]) return Pictures.Make(folder);

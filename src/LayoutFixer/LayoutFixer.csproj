@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\busy-garden\src\BusyGarden.Wpf\BusyGarden.Wpf.csproj" />
     <EmbeddedResource Include="Hint\hero.json" LogicalName="hero.json" />
     <EmbeddedResource Include="icons.json" LogicalName="icons.json" />
+    <EmbeddedResource Include="texts\*.json" LogicalName="texts/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="LayoutFixer.Tests" />
   </ItemGroup>
 

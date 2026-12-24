@@ -10,48 +10,40 @@ namespace LayoutFixer.Screens;
 internal sealed class TablePage : DockPanel
 {
     private readonly StackPanel rows = new();
-    private readonly TextBlock said = Words("", "NoteText");
-    private readonly StackPanel question = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock said = Words(null, "NoteText");
     private readonly TextBox newLayout = new() { Width = 70, MaxLength = 12 };
     private List<string> layouts = [];
 
     internal TablePage()
     {
         var head = new StackPanel();
-        head.Children.Add(Words(Speech.Of("Таблица букв", "Table of letters"), "PageText"));
-        var about = Words(Speech.Of("В строке буквы одной клавиши в разных раскладках. По этой таблице Ирис исправляет текст.", "A row holds the letters of one key in different layouts. Busy Iris corrects a text by this table."), "NoteText");
+        head.Children.Add(Words("sections.table", "PageText"));
+        var about = Words("table.about", "NoteText");
         about.Margin = new Thickness(0, 4, 0, 10);
         head.Children.Add(about);
         SetDock(head, Dock.Top);
 
-        var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        buttons.Children.Add(Button(Speech.Of("Сохранить", "Save"), Save, "Primary"));
-        buttons.Children.Add(Button(Speech.Of("Добавить строку", "Add a row"), () => { AddRow([]); Scroll(); }));
-        buttons.Children.Add(Button(Speech.Of("Вернуть исходную", "Restore the original"), () => question.Visibility = Visibility.Visible));
-        newLayout.SetResourceReference(StyleProperty, "Field");
-        AutomationProperties.SetName(newLayout, Speech.Of("Имя новой раскладки, например de", "Name of a new layout, for example de"));
-        newLayout.ToolTip = AutomationProperties.GetName(newLayout);
-        newLayout.Margin = new Thickness(0, 0, 6, 6);
-        // The field and its button go to the next line only together.
-        var layout = new StackPanel { Orientation = Orientation.Horizontal };
-        var label = Words(Speech.Of("Новая раскладка", "New layout"), "BodyText");
-        (label.VerticalAlignment, label.Margin) = (VerticalAlignment.Center, new Thickness(0, 0, 8, 6));
-        foreach (var part in new UIElement[] { label, newLayout, Button(Speech.Of("Добавить", "Add"), AddLayout) }) layout.Children.Add(part);
-        buttons.Children.Add(layout);
-
-        var ask = Words(Speech.Of("Ваши изменения в таблице пропадут.", "Your changes in the table will be lost."), "BodyText");
-        ask.VerticalAlignment = VerticalAlignment.Center;
-        ask.Margin = new Thickness(0, 0, 10, 0);
-        question.Children.Add(ask);
-        question.Children.Add(Button(Speech.Of("Вернуть", "Restore"), () =>
+        var restore = Button("table.restore");
+        var question = Ask(restore, Words("table.lost", "BodyText"), "table.restore", "table.keep", () =>
         {
-            question.Visibility = Visibility.Collapsed;
             TranslITMap.ResetToDefaultInMemory();
             var kept = Keep();
             Read();
-            said.Text = Told(kept);
-        }));
-        question.Children.Add(Button(Speech.Of("Оставить", "Keep mine"), () => question.Visibility = Visibility.Collapsed));
+            Tell(kept);
+        });
+        var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(Button("table.save", Save, "Primary"));
+        buttons.Children.Add(Button("table.add-row", () => { AddRow([]); Scroll(); }));
+        buttons.Children.Add(restore);
+        newLayout.SetResourceReference(StyleProperty, "Field");
+        newLayout.Say(AutomationProperties.NameProperty, "table.new-layout-name").Say(ToolTipProperty, "table.new-layout-name");
+        newLayout.Margin = new Thickness(0, 0, 6, 6);
+        // The field and its button go to the next line only together.
+        var layout = new StackPanel { Orientation = Orientation.Horizontal };
+        var label = Words("table.new-layout", "BodyText");
+        (label.VerticalAlignment, label.Margin) = (VerticalAlignment.Center, new Thickness(0, 0, 8, 6));
+        foreach (var part in new UIElement[] { label, newLayout, Button("table.add-layout", AddLayout) }) layout.Children.Add(part);
+        buttons.Children.Add(layout);
 
         var foot = new StackPanel();
         foreach (var part in new UIElement[] { buttons, question, said }) foot.Children.Add(part);
@@ -83,8 +75,8 @@ internal sealed class TablePage : DockPanel
         var head = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var layout in layouts)
         {
-            var name = Words(layout, "SectionText");
-            (name.Width, name.TextAlignment, name.Margin) = (64, TextAlignment.Center, new Thickness(0, 0, 6, 4));
+            var name = Words(null, "SectionText");
+            (name.Text, name.Width, name.TextAlignment, name.Margin) = (layout, 64, TextAlignment.Center, new Thickness(0, 0, 6, 4));
             head.Children.Add(name);
         }
         rows.Children.Add(head);
@@ -101,7 +93,7 @@ internal sealed class TablePage : DockPanel
             AutomationProperties.SetName(cell, layouts[i]);
             row.Children.Add(cell);
         }
-        var delete = new Button();
+        var delete = new Button().Say(ToolTipProperty, "table.delete-row").Say(AutomationProperties.NameProperty, "table.delete-row");
         Sign.SetIcon(delete, "delete");
         delete.SetResourceReference(StyleProperty, "Quiet");
         delete.Click += (_, _) => rows.Children.Remove(row);
@@ -117,7 +109,7 @@ internal sealed class TablePage : DockPanel
         var name = newLayout.Text.Trim();
         if (name == "" || layouts.Contains(name))
         {
-            said.Text = name == "" ? Speech.Of("Напишите имя раскладки, например de.", "Type the name of a layout, for example de.") : Speech.Of("Такая раскладка уже есть.", "There is such a layout already.");
+            said.Say(TextBlock.TextProperty, name == "" ? "table.name-needed" : "table.name-taken");
             return;
         }
         Show([.. layouts, name], Letters());
@@ -127,25 +119,52 @@ internal sealed class TablePage : DockPanel
     private void Save()
     {
         (TranslITMap.Layouts, TranslITMap.Map) = ([.. layouts], Letters());
-        said.Text = Told(Keep());
+        Tell(Keep());
     }
 
-    private static string Told(bool kept) => kept ? Speech.Of("Сохранено.", "Saved.") : Speech.Of("Не удалось записать таблицу на диск.", "Could not write the table to the disk.");
+    private void Tell(bool kept) => said.Say(TextBlock.TextProperty, kept ? "table.saved" : "table.not-saved");
 
     private void Scroll() => (rows.Parent as ScrollViewer)?.ScrollToEnd();
 
-    internal static TextBlock Words(string text, string style)
+    /// <param name="key">Null when the text comes later.</param>
+    internal static TextBlock Words(string? key, string style)
     {
-        var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        if (key != null) block.Say(TextBlock.TextProperty, key);
         block.SetResourceReference(StyleProperty, style);
         return block;
     }
 
-    internal static Button Button(string text, Action click, string? style = null)
+    /// <summary>One question before something is lost. It opens under the button; the keyboard goes to the answer that changes nothing.</summary>
+    internal static StackPanel Ask(Button asks, TextBlock question, string yes, string no, Action agreed)
     {
-        var button = new Button { Content = text, Margin = new Thickness(0, 0, 6, 6) };
+        var answers = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        var panel = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
+        void Answered()
+        {
+            asks.Focus();
+            panel.Visibility = Visibility.Collapsed;
+        }
+        var keep = Button(no, Answered);
+        answers.Children.Add(Button(yes, () => { Answered(); agreed(); }));
+        answers.Children.Add(keep);
+        panel.Children.Add(question);
+        panel.Children.Add(answers);
+        asks.Click += (_, _) =>
+        {
+            panel.Visibility = Visibility.Visible;
+            panel.UpdateLayout();
+            panel.BringIntoView();
+            keep.Focus();
+        };
+        return panel;
+    }
+
+    internal static Button Button(string key, Action? click = null, string? style = null)
+    {
+        var button = new Button { Margin = new Thickness(0, 0, 6, 6) }.Say(ContentControl.ContentProperty, key);
         if (style != null) button.SetResourceReference(StyleProperty, style);
-        button.Click += (_, _) => click();
+        if (click != null) button.Click += (_, _) => click();
         return button;
     }
 }

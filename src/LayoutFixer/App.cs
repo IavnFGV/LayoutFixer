@@ -41,9 +41,14 @@ internal sealed class App(bool demo, bool updated) : Application
         Speech.Choose(AppSettings.Choice<LanguageChoice>(Settings.Language));
         Theme = Dress(this, Settings);
         Animations.User = Settings.Animation;
-        Services = new Services(demo);
+        Services = new Services(demo, () => Settings.CheckUpdates);
         // The old copy started with Windows, now this one does it.
         if (first && other != null && Services.Install.CanInstall) StartupRegistration.SetEnabled(true);
+        if (first && !demo)
+        {
+            Settings.StartedWithWindows = StartupRegistration.IsEnabled();
+            Settings.Save();
+        }
         DispatcherUnhandledException += (_, error) =>
         {
             Services.Log("crash", error.Exception);
@@ -54,15 +59,16 @@ internal sealed class App(bool demo, bool updated) : Application
         Keys = new Keyboard(Fix, hint.Dismiss);
         Register();
         Listen();
-        tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Of("Ирис: исправляет раскладку", "Busy Iris: fixes the keyboard layout"));
+        tray = new TrayIcon((canvas, size) => Pictures.Icon(canvas, size, Theme.IconColors), Speech.Text("iris.tip"));
         tray.MenuAsked += () => menu!.Toggle(tray.Bounds());
         tray.OpenAsked += () => { menu!.Dismiss(); ShowSettings(); };
         Services.Checked += Fill;
+        Speech.Changed += () => { tray.Update(Speech.Text("iris.tip")); Fill(); };
         Fill();
         if (Services.Install.TakeResult(updated) is var (version, problem))
-            hint.Say(problem ?? Speech.Of($"Ирис обновлён до версии {version.Product}, сборка {version.Build}.", $"Busy Iris is updated to {version.Product}, build {version.Build}."), SelectedText.Mouse);
+            hint.Say(problem ?? Speech.Text("iris.updated", version.Product, version.Build), SelectedText.Mouse);
         if (first || demo) ShowSettings();
-        _ = Services.CheckQuietly();
+        Services.CheckDaily();
     }
 
     /// <summary>The icons only Iris needs, icons.json. A window takes them by name, so they come before the first one.</summary>
@@ -82,7 +88,7 @@ internal sealed class App(bool demo, bool updated) : Application
     /// <summary>For pictures: the look and the services without the keyboard and the icon near the clock.</summary>
     internal Theme Prepare()
     {
-        Services = new Services(true);
+        Services = new Services(true, () => Settings.CheckUpdates);
         return Theme = Dress(this, Settings);
     }
 
@@ -90,6 +96,7 @@ internal sealed class App(bool demo, bool updated) : Application
     {
         closing = true;
         window?.Stop();
+        Services?.Dispose();
         hint.Close();
         Keys?.Dispose();
         tray?.Dispose();
@@ -113,46 +120,59 @@ internal sealed class App(bool demo, bool updated) : Application
         Settings.Save();
         Listen();
         Fill();
-        window?.ShowListening();
+        window?.Refresh();
     }
 
-    internal static string AboutListening(int length) => Speech.Of(
-        $"Помню до {length} последних знаков, только в памяти. Забываю после Enter, щелчка мышью, стрелок и смены окна. Пароль тоже побудет в памяти до Enter.",
-        $"I remember up to {length} last letters, only in memory. I forget them after Enter, a click, arrows and another window. A password stays in memory until Enter too.");
+    /// <summary>What a reset does with the start together with Windows; null when it stays as it is.</summary>
+    internal bool? StartAfterReset => !demo && Settings.StartedWithWindows is { } first && first != StartupRegistration.IsEnabled() ? first : null;
+
+    /// <summary>All settings are as after the first start. The table of letters is the work of the user and stays.</summary>
+    internal void Reset()
+    {
+        if (StartAfterReset is { } start) StartupRegistration.SetEnabled(start);
+        Settings = new() { StartedWithWindows = Settings.StartedWithWindows };
+        Settings.Save();
+        Animations.User = Settings.Animation;
+        Theme.Choose(ThemeChoice.System);
+        Theme.ChoosePair(Theme.Flower.Pair ?? Theme.Flower.Id);
+        Register();
+        Listen();
+        Speech.Choose(LanguageChoice.System);
+        Fill();
+        window?.Refresh();
+    }
+
+    internal static string AboutListening(int length) => Speech.Text("listen.about", length);
 
     private void AskToListen() => hint.Ask(
-        $"{Speech.Of("Запоминать, что вы набираете?", "Remember what you type?")}\n{AboutListening(Settings.ListenLength)}\n{Speech.Of("Enter – да, Esc – нет", "Enter – yes, Esc – no")}",
+        $"{Speech.Text("listen.ask")}\n{AboutListening(Settings.ListenLength)}\n{Speech.Text("hint.yes-no")}",
         SelectedText.Mouse, () => Listen(true), seconds: 20);
 
     internal void Fill()
     {
         if (closing) return;
         menu?.CloseForGood();
-        menu = new TrayMenu(Speech.Of("Ирис", "Busy Iris")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
+        menu = new TrayMenu(Speech.Text("iris.name")) { Sign = new FlowerSign { Width = 22, Height = 22 } };
         if (demo || Keys.Registered) menu.SetState(
-            Settings.Listen ? Speech.Of($"Наберите или выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Type or select a text and press {Settings.HotkeyDisplayName()}")
-                : Speech.Of($"Выделите текст и нажмите {Settings.HotkeyDisplayName()}", $"Select a text and press {Settings.HotkeyDisplayName()}"),
-            Settings.Listen ? Speech.Of($"Помню набранное: до {Settings.ListenLength} знаков", $"I remember what you type: up to {Settings.ListenLength} letters") : null);
-        else menu.SetState(Speech.Of($"{Settings.HotkeyDisplayName()} занято", $"{Settings.HotkeyDisplayName()} is taken"), Speech.Of("Выберите другое сочетание в настройках", "Choose another combination in the settings"));
+            Settings.Listen ? Speech.Text("menu.type-or-select", Settings.HotkeyDisplayName()) : Speech.Text("menu.select", Settings.HotkeyDisplayName()),
+            Settings.Listen ? Speech.Text("menu.remembering", Settings.ListenLength) : null);
+        else menu.SetState(Speech.Text("menu.taken", Settings.HotkeyDisplayName()), Speech.Text("menu.choose-another"));
         menu.Items =
         [
-            new(Speech.Of("Исправить вручную", "Correct by hand"), ShowText) { Icon = "rename" },
-            Settings.Listen ? new(Speech.Of("Не запоминать набранное", "Stop remembering what I type"), () => Listen(false)) { Icon = "forget" }
-                : new(Speech.Of("Запоминать набранное…", "Remember what I type…"), AskToListen) { Icon = "remember" },
-            new(Speech.Of("Настройки", "Settings"), ShowSettings) { Icon = "settings", Dot = Services.HasUpdate ? Speech.Of("есть новая версия", "there is a new version") : null },
-            new(Speech.Of("Выйти", "Exit"), Shutdown) { Separated = true },
+            new(Speech.Text("menu.by-hand"), ShowText) { Icon = "rename" },
+            Settings.Listen ? new(Speech.Text("menu.forget"), () => Listen(false)) { Icon = "forget" }
+                : new(Speech.Text("menu.remember"), AskToListen) { Icon = "remember" },
+            new(Speech.Text("menu.settings"), ShowSettings) { Icon = "settings", Dot = Services.HasUpdate ? Speech.Text("menu.new-version") : null },
+            new(Speech.Text("menu.exit"), Shutdown) { Separated = true },
         ];
     }
+
+    internal MainWindow Window => window ??= new MainWindow(this);
 
     internal void ShowSettings()
     {
         if (tray == null && !Still || closing) return; // A second copy may ask before this one is ready.
-        if (window == null)
-        {
-            window = new MainWindow(this);
-            window.Closed += (closed, _) => { if (window == closed) window = null; }; // Another language brings a new window.
-        }
-        Open(window);
+        Open(Window);
     }
 
     internal void ShowText()
@@ -177,26 +197,6 @@ internal sealed class App(bool demo, bool updated) : Application
         window.OpenFrom(() => tray?.Bounds() is { } at ? new Rect(at.X, at.Y, at.Width, at.Height) : null);
     }
 
-    /// <summary>Another language: open windows keep theirs, so they are made anew.</summary>
-    internal void Retell(LanguageChoice choice)
-    {
-        Speech.Choose(choice);
-        var old = window;
-        window = new MainWindow(this);
-        window.Closed += (closed, _) => { if (window == closed) window = null; };
-        if (old != null)
-        {
-            (window.WindowStartupLocation, window.Left, window.Top) = (WindowStartupLocation.Manual, old.Left, old.Top);
-            (window.Width, window.Height, window.AppearOnShow) = (old.Width, old.Height, false);
-        }
-        window.Icon = old?.Icon;
-        window.Show();
-        old?.CloseForGood();
-        text?.CloseForGood();
-        tray?.Update(Speech.Of("Ирис: исправляет раскладку", "Busy Iris: fixes the keyboard layout"));
-        Fill();
-    }
-
     private async void Fix()
     {
         if (busy) return;
@@ -212,7 +212,7 @@ internal sealed class App(bool demo, bool updated) : Application
             if (selected == SelectedText.Password)
             {
                 listener?.Text.Forget();
-                hint.Say(Speech.Of("Это поле пароля, его я не трогаю.", "This is a password, I do not touch it."), mouse);
+                hint.Say(Speech.Text("hint.password"), mouse);
                 return;
             }
             if (selected == null && listener is { } typed && !string.IsNullOrWhiteSpace(typed.Phrase))
@@ -220,8 +220,8 @@ internal sealed class App(bool demo, bool updated) : Application
                 var done = await Corrector.Typed(typed);
                 Services.Log(done);
                 if (closing) return;
-                if (done.Corrected == null) hint.Say(Speech.Of("Не получилось заменить набранное. Попробуйте ещё раз.", "Could not replace what you typed. Try again."), mouse);
-                else if (Settings.ShowHint) hint.Correct(done.Text!, done.Corrected, Speech.Of("Исправлено", "Corrected"), null, mouse, keys: false);
+                if (done.Corrected == null) hint.Say(Speech.Text("hint.not-replaced"), mouse);
+                else if (Settings.ShowHint) hint.Correct(done.Text!, done.Corrected, Speech.Text("hint.corrected"), null, mouse, keys: false);
                 return;
             }
             if (selected?.Replace is { } replace)
@@ -231,17 +231,17 @@ internal sealed class App(bool demo, bool updated) : Application
                 if (closing) return;
                 if (done.Corrected != null)
                 {
-                    if (Settings.ShowHint) hint.Correct(selected.Text, done.Corrected, Speech.Of("Исправлено", "Corrected"), selected.Place, mouse, keys: false);
+                    if (Settings.ShowHint) hint.Correct(selected.Text, done.Corrected, Speech.Text("hint.corrected"), selected.Place, mouse, keys: false);
                     return;
                 }
             }
             // The clipboard is changed only after a yes.
             if (selected != null)
-                Ask(selected.Text, Speech.Of("Здесь текст на месте не заменить.", "The text cannot be replaced here."), Speech.Of("Положить исправленный в буфер?", "Put the corrected one into the clipboard?"));
+                Ask(selected.Text, Speech.Text("hint.not-in-place"), Speech.Text("hint.put-into-clipboard"));
             else if (ClipboardText.Get() is { } copied && !string.IsNullOrWhiteSpace(copied))
-                Ask(copied, Speech.Of("Выделенного текста не вижу.", "I see no selected text."), Speech.Of("Исправить текст в буфере?", "Correct the text in the clipboard?"));
+                Ask(copied, Speech.Text("hint.nothing-selected"), Speech.Text("hint.correct-clipboard"));
             else
-                hint.Say(Speech.Of($"Выделите или скопируйте текст, потом нажмите {Settings.HotkeyDisplayName()}.", $"Select or copy a text, then press {Settings.HotkeyDisplayName()}."), mouse);
+                hint.Say(Speech.Text("hint.select-or-copy", Settings.HotkeyDisplayName()), mouse);
 
             void Ask(string text, string reason, string question) => hint.Ask(Question(text, reason, question), mouse, () => ToClipboard(text, mouse));
         }
@@ -250,7 +250,7 @@ internal sealed class App(bool demo, bool updated) : Application
     }
 
     internal static string Question(string text, string reason, string question) =>
-        $"{reason}\n{question}\n{HintCard.Short(text, 24)} → {HintCard.Short(TranslITMap.Convert(text), 24)}\n{Speech.Of("Enter – да, Esc – нет", "Enter – yes, Esc – no")}";
+        $"{reason}\n{question}\n{HintCard.Short(text, 24)} → {HintCard.Short(TranslITMap.Convert(text), 24)}\n{Speech.Text("hint.yes-no")}";
 
     private void ToClipboard(string text, Point mouse)
     {
@@ -260,9 +260,9 @@ internal sealed class App(bool demo, bool updated) : Application
             var done = Corrector.ToClipboard(text);
             Services.Log(done);
             if (done.Corrected == null)
-                hint.Say(Speech.Of("Буфер обмена занят другой программой. Попробуйте ещё раз.", "Another program holds the clipboard. Try again."), mouse);
+                hint.Say(Speech.Text("hint.clipboard-busy"), mouse);
             else if (Settings.ShowHint)
-                hint.Correct(text, done.Corrected, Speech.Of("Ctrl+V – вставить", "Ctrl+V to paste"), null, mouse, keys: true);
+                hint.Correct(text, done.Corrected, Speech.Text("hint.paste"), null, mouse, keys: true);
         }
         catch (Exception error) { Services.Log("fix_layout", error); }
     }
