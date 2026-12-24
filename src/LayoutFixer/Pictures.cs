@@ -76,6 +76,10 @@ internal static class Pictures
                 text.Input.Text = "yt pf,elm regbnm vjkjrj";
                 await Settle();
                 Save(text, Path.Combine(folder, $"text-{name}.png"));
+                (text.Width, text.Height) = (text.MinWidth, text.MinHeight);
+                text.Poke();
+                await Settle();
+                Save(text, Path.Combine(folder, $"narrow-text-{name}.png"));
                 text.CloseForGood();
                 Before(flower, Path.Combine(folder, $"readme-hint-{name}.png"));
                 app.Fill();

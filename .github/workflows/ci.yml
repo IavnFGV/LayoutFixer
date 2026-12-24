@@ -1,10 +1,12 @@
 name: CI
 
 # Checks every push. The release workflow runs the same checks before it publishes.
+# Started by hand and for a release it also watches the memory at rest for ten minutes.
 on:
   push:
     branches: ["**"]
   pull_request:
+  workflow_dispatch:
   workflow_call:
     inputs:
       release:
@@ -20,7 +22,7 @@ permissions:
 jobs:
   check:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,7 +37,7 @@ jobs:
             ~/.nuget/packages
           key: tools-${{ hashFiles('installer/fetch-inno.ps1', '**/*.csproj') }}
       - name: Tests
-        run: dotnet test tests/LayoutFixer.Tests -c Release -nologo
+        run: dotnet test tests/LayoutFixer.Tests -c Release -nologo --logger "console;verbosity=normal"
       - name: Package
         shell: pwsh
         env:
@@ -49,11 +51,13 @@ jobs:
           ./package.ps1 -Build $build -Fast:($env:RELEASE -ne 'true')
           ./package.ps1 -Build ($build + 1) -Out dist/next -Fast # Only to check that this build can be updated.
       - name: Install, update, uninstall
-        timeout-minutes: 10
+        timeout-minutes: 25
         shell: cmd
+        env:
+          MEMORY: ${{ github.event_name == 'workflow_dispatch' && '-Memory' || '' }}
         run: |
           set "PSModulePath="
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\test.ps1
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\test.ps1 -Calm %MEMORY%
       # The last version named Pocket Iris: its updater, its folder and its shortcuts.
       - name: Update from 0.7.0
         timeout-minutes: 10

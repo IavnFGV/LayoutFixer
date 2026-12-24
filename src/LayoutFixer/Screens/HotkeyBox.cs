@@ -49,16 +49,22 @@ internal sealed class HotkeyBox : TextBox
         var key = Pressed(e);
         if (!choosing || key == Key.Tab && (Held is 0 or AppSettings.Shift)) { base.OnPreviewKeyDown(e); return; }
         e.Handled = true;
-        if (key == Key.Escape) { Finish(); System.Windows.Input.Keyboard.ClearFocus(); }
+        if (key == Key.Escape) Leave();
         else if (IsModifier(key)) Hold();
         else if (Held == 0) Text = Speech.Text("keys.more");
         else
         {
             (app.Settings.HotkeyModifiers, app.Settings.HotkeyVk) = (Held, KeyInterop.VirtualKeyFromKey(key));
             app.Settings.Save();
-            Finish();
-            System.Windows.Input.Keyboard.ClearFocus();
+            Leave();
         }
+    }
+
+    // On to the next control: without the focus somewhere the keyboard would have to start from the top of the window.
+    private void Leave()
+    {
+        Finish();
+        if (!MoveFocus(new TraversalRequest(FocusNavigationDirection.Next))) System.Windows.Input.Keyboard.ClearFocus();
     }
 
     protected override void OnPreviewKeyUp(KeyEventArgs e)
