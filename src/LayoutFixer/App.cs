@@ -167,6 +167,7 @@ internal sealed class App(bool demo, bool updated) : Application
         ];
     }
 
+    internal TrayMenu? Menu => menu;
     internal MainWindow Window => window ??= new MainWindow(this);
 
     internal void ShowSettings()

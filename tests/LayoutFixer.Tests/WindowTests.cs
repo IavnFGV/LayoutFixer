@@ -3,45 +3,23 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Threading;
 using BusyGarden.Wpf;
 using LayoutFixer.Screens;
+using static LayoutFixer.Tests.Screen;
 using Xunit;
 
 namespace LayoutFixer.Tests;
 
-/// <summary>The real windows, far outside of the screen. There is one application for a process, so one test walks through all of it.</summary>
 [Collection("Folder")]
-public sealed class WindowTests
+public sealed class WindowTests(Screen screen)
 {
-    [Fact]
-    public void WindowHidesSpeaksBothLanguagesAndForgetsSettings()
+    [OnGitHubFact]
+    public void WindowHidesSpeaksBothLanguagesAndForgetsSettings() => screen.Run(app =>
     {
-        Exception? problem = null;
-        var thread = new Thread(() =>
-        {
-            var app = new App(demo: true, updated: false) { Still = true };
-            app.Dispatcher.BeginInvoke(() =>
-            {
-                try { Walk(app); }
-                catch (Exception error) { problem = error; }
-                app.Shutdown();
-            });
-            app.Run(); // It comes back only when nothing holds the program.
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromMinutes(1)), "The window thread does not end.");
-        Assert.True(problem == null, problem?.ToString());
-    }
-
-    private static void Walk(App app)
-    {
+        File.Delete(TranslITMap.ConfigFilePath);
         TranslITMap.Reload();
         TranslITMap.Map[0][0] = "own";
         Speech.Choose(LanguageChoice.Russian);
-        app.Prepare();
-        Animations.User = false;
         var window = Pictures.Aside(app.Window);
         var hand = Pictures.Aside(new TextWindow());
         foreach (var section in Enumerable.Range(0, window.Count)) { window.Section = section; Settle(); }
@@ -50,11 +28,11 @@ public sealed class WindowTests
         Assert.Contains("Вернуть как было", Texts(window));
         Speech.Choose(LanguageChoice.English);
         Settle();
-        Assert.Equal(2, app.Windows.Count);
+        Assert.Equal(2, app.Windows.OfType<BusyGardenWindow>().Count());
         foreach (var open in new Window[] { window, hand })
             Assert.DoesNotContain(Texts(open), text => text.Length > 1 && text != "Русский" && !text.Contains("привет") && text.Any(letter => letter is >= 'А' and <= 'я'));
         hand.Close();
-        Assert.Single(app.Windows);
+        Assert.Single(app.Windows.OfType<BusyGardenWindow>());
 
         // The cross hides, the same window comes back.
         window.Close();
@@ -86,9 +64,7 @@ public sealed class WindowTests
         window.Close(); // The program ends with a hidden window.
         Settle();
         Assert.False(window.IsVisible);
-    }
-
-    private static void Settle() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    });
 
     private static HashSet<string> Texts(DependencyObject root)
     {

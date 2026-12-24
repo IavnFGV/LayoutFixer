@@ -225,7 +225,7 @@ internal sealed class MainWindow : BusyGardenWindow
         Check(panel, "view.animation", () => Settings.Animation, on => Animations.User = Settings.Animation = on);
 
         reset.Click += (_, _) => Refresh(); // The question tells about the start with Windows.
-        (reset.HorizontalAlignment, reset.Margin) = (HorizontalAlignment.Left, new Thickness(-10, 14, 0, 0));
+        (reset.HorizontalAlignment, reset.Margin) = (HorizontalAlignment.Left, new Thickness(0, 14, 0, 0));
         var question = TablePage.Words(null, "BodyText");
         Keep(() => question.Text = Speech.Text("reset.ask") + " " + Speech.Text(app.StartAfterReset switch { true => "reset.start-on", false => "reset.start-off", null => "reset.start-same" }));
         panel.Children.Add(reset);

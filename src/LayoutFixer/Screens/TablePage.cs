@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using BusyGarden.Wpf;
 
 namespace LayoutFixer.Screens;
@@ -33,11 +34,12 @@ internal sealed class TablePage : DockPanel
         });
         var buttons = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
         buttons.Children.Add(Button("table.save", Save, "Primary"));
-        buttons.Children.Add(Button("table.add-row", () => { AddRow([]); Scroll(); }));
+        buttons.Children.Add(Button("table.add-row", () => { AddRow([]).Children[0].Focus(); Scroll(); }));
         buttons.Children.Add(restore);
         newLayout.SetResourceReference(StyleProperty, "Field");
         newLayout.Say(AutomationProperties.NameProperty, "table.new-layout-name").Say(ToolTipProperty, "table.new-layout-name");
         newLayout.Margin = new Thickness(0, 0, 6, 6);
+        newLayout.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; AddLayout(); } };
         // The field and its button go to the next line only together.
         var layout = new StackPanel { Orientation = Orientation.Horizontal };
         var label = Words("table.new-layout", "BodyText");
@@ -83,7 +85,7 @@ internal sealed class TablePage : DockPanel
         foreach (var row in map.ToArray()) AddRow(row);
     }
 
-    private void AddRow(string[] letters)
+    private StackPanel AddRow(string[] letters)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
         for (var i = 0; i < layouts.Count; i++)
@@ -96,9 +98,17 @@ internal sealed class TablePage : DockPanel
         var delete = new Button().Say(ToolTipProperty, "table.delete-row").Say(AutomationProperties.NameProperty, "table.delete-row");
         Sign.SetIcon(delete, "delete");
         delete.SetResourceReference(StyleProperty, "Quiet");
-        delete.Click += (_, _) => rows.Children.Remove(row);
+        delete.Click += (_, _) =>
+        {
+            // The keyboard goes to the row that takes this place, or to the last one.
+            var at = rows.Children.IndexOf(row);
+            rows.Children.Remove(row);
+            var next = (StackPanel)rows.Children[Math.Min(at, rows.Children.Count - 1)];
+            next.Children.OfType<Button>().FirstOrDefault()?.Focus();
+        };
         row.Children.Add(delete);
         rows.Children.Add(row);
+        return row;
     }
 
     private List<string[]> Letters() => [.. rows.Children.OfType<StackPanel>().Skip(1)
@@ -146,6 +156,7 @@ internal sealed class TablePage : DockPanel
             panel.Visibility = Visibility.Collapsed;
         }
         var keep = Button(no, Answered);
+        panel.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Answered(); } }; // The question first, the window with the next Esc.
         answers.Children.Add(Button(yes, () => { Answered(); agreed(); }));
         answers.Children.Add(keep);
         panel.Children.Add(question);

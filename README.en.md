@@ -77,6 +77,6 @@ dotnet run --project src/LayoutFixer -- --shot pictures # pictures of the window
 ./package.ps1 -Fast                                     # a trial installer in dist
 ```
 
-GitHub checks every push: tests, building the installer, installing, updating and removing. A release is started by hand: Actions → Release.
+GitHub checks every push: tests, building the installer, installing, updating, removing and the use of the processor at rest. The memory at rest is watched for ten minutes before a release and when started by hand: Actions → CI. A release is started by hand: Actions → Release.
 
 The licence is [AGPL-3.0](LICENSE). Libraries of others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -1,6 +1,7 @@
 # Installs the program, updates it to the next build and removes it, for real. Only for a disposable Windows.
 # Nothing is stopped except what this script started.
-param([string]$SetupPath, [string]$NextSetup)
+# -Calm also measures the processor at rest, two minutes more; -Memory watches the memory for ten minutes.
+param([string]$SetupPath, [string]$NextSetup, [switch]$Calm, [switch]$Memory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 if (-not $SetupPath) { $SetupPath = "$root\dist\*-setup.exe" }
@@ -48,6 +49,24 @@ function Leave($Process, $What) {
     $leave.Dispose()
     Check ($Process.WaitForExit(15000)) $What
 }
+# style/rules.md of Busy Garden: less than 1 % of one core in a minute.
+function Test-Processor($Process, $What) {
+    $Process.Refresh(); $before = $Process.TotalProcessorTime.TotalMilliseconds; $clock = [Diagnostics.Stopwatch]::StartNew()
+    Start-Sleep 60
+    $Process.Refresh(); $share = 100 * ($Process.TotalProcessorTime.TotalMilliseconds - $before) / $clock.ElapsedMilliseconds
+    Check ($share -lt 1) ('processor at rest, {0}: {1:0.000} % of one core in a minute, {2:0} ms since the start before it' -f $What, $share, $before)
+}
+# And no more than 10 % of memory in ten minutes.
+function Test-Memory($Process) {
+    $Process.Refresh(); $first = $most = $Process.PrivateMemorySize64
+    foreach ($minute in 0..10) {
+        if ($minute) { Start-Sleep 60 }
+        $Process.Refresh(); $now = $Process.PrivateMemorySize64
+        if ($now -gt $most) { $most = $now }
+        Write-Host ('    minute {0}: private {1:0.0} MB, working set {2:0.0} MB, handles {3}' -f $minute, ($now / 1MB), ($Process.WorkingSet64 / 1MB), $Process.HandleCount)
+    }
+    Check ($most -le 1.1 * $first) ('memory at rest: the most is {0:+0.0;-0.0;0.0} % in ten minutes' -f (100 * ($most / $first - 1)))
+}
 function Start-Iris { $process = Start-Process $exe '--demo' -PassThru; $null = $process.Handle; Wait-Window $process 'the program is on the screen'; $process }
 function Read-Worker { $line = $worker.StandardOutput.ReadLineAsync(); if (-not $line.Wait(60000)) { throw 'The updater did not answer' }; $line.Result }
 
@@ -83,8 +102,12 @@ try {
     $second = Start-Process $exe -PassThru
     Check ($second.WaitForExit(30000)) 'a second start does not stay'
     Wait-Window $window 'it shows the window of the first one'
+    if ($Calm) { Start-Sleep 20; Test-Processor $window 'the window is open' }
     [void]$window.CloseMainWindow()
     Start-Sleep 2
+    if ($Calm -or $Memory) { Start-Sleep 20 } # After the start it settles.
+    if ($Calm) { Test-Processor $window 'the window is hidden' }
+    if ($Memory) { Test-Memory $window }
     Leave $window 'it leaves when the installer asks, with the window hidden'
 
     '{"HotkeyModifiers":6,"HotkeyVk":120}' | Set-Content "$demoData\settings.json" -Encoding ASCII
