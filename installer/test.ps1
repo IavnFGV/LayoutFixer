@@ -54,7 +54,7 @@ function Test-Processor($Process, $What) {
     $Process.Refresh(); $before = $Process.TotalProcessorTime.TotalMilliseconds; $clock = [Diagnostics.Stopwatch]::StartNew()
     Start-Sleep 60
     $Process.Refresh(); $share = 100 * ($Process.TotalProcessorTime.TotalMilliseconds - $before) / $clock.ElapsedMilliseconds
-    Check ($share -lt 1) ('processor at rest, {0}: {1:0.000} % of one core in a minute' -f $What, $share)
+    Check ($share -lt 1) ('processor at rest, {0}: {1:0.000} % of one core in a minute, {2:0} ms since the start before it' -f $What, $share, $before)
 }
 # And no more than 10 % of memory in ten minutes.
 function Test-Memory($Process) {
