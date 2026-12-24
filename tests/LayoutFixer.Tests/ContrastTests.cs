@@ -12,7 +12,7 @@ namespace LayoutFixer.Tests;
 [Collection("Folder")]
 public sealed class ContrastTests(Screen screen)
 {
-    [Fact]
+    [OnGitHubFact]
     public void EveryTextIsReadableInBothThemes() => screen.Run(app =>
     {
         if (SystemParameters.HighContrast) return;

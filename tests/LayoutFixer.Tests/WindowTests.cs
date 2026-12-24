@@ -13,7 +13,7 @@ namespace LayoutFixer.Tests;
 [Collection("Folder")]
 public sealed class WindowTests(Screen screen)
 {
-    [Fact]
+    [OnGitHubFact]
     public void WindowHidesSpeaksBothLanguagesAndForgetsSettings() => screen.Run(app =>
     {
         File.Delete(TranslITMap.ConfigFilePath);

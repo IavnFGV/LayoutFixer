@@ -21,7 +21,7 @@ public sealed class KeyboardTests(Screen screen)
     private static readonly string[] Header = ["no frame: Button «Закрыть окно» PART_Close", "no frame: Button «Свернуть окно» PART_Hide"];
     private const string Attach = "cut: Button «Прикрепить скриншот» AttachButton", Link = "cut: Button «Исходный код» ";
 
-    [Fact]
+    [OnGitHubFact]
     public void TabGoesThroughEverySection() => screen.Run(app =>
     {
         var window = Open(app);
@@ -30,12 +30,13 @@ public sealed class KeyboardTests(Screen screen)
             window.Section = section;
             if (section == 3) window.AskToReset();
             string[] known = [.. Header, .. section switch { 5 => new[] { Attach }, 6 => [Link], _ => [] }];
-            Assert.Equal(known.Order(), Around(window).Order());
+            var found = Around(window);
+            Assert.True(known.Order().SequenceEqual(found.Order()), $"{section}:\n{string.Join("\n", found)}");
         }
         window.Close();
     });
 
-    [Fact]
+    [OnGitHubFact]
     public void WindowForTypingWorksWithoutMouse() => screen.Run(_ =>
     {
         var window = Pictures.Aside(new TextWindow());
@@ -54,7 +55,7 @@ public sealed class KeyboardTests(Screen screen)
         Assert.False(window.IsVisible);
     });
 
-    [Fact]
+    [OnGitHubFact]
     public void KeysDoTheirWorkInTheSettings() => screen.Run(app =>
     {
         var window = Open(app);
@@ -116,7 +117,6 @@ public sealed class KeyboardTests(Screen screen)
         Assert.Null(Keyboard.FocusedElement as HotkeyBox);
     });
 
-    /// <summary>The menu opens on the screen itself, so only on a computer where nobody works.</summary>
     [OnGitHubFact]
     public void MenuNearTheClockWorksWithoutMouse() => screen.Run(app =>
     {
@@ -187,7 +187,7 @@ public sealed class KeyboardTests(Screen screen)
         {
             seen[(i + 1) % seen.Count].Focus();
             seen[(i + 1) % seen.Count].MoveFocus(new TraversalRequest(FocusNavigationDirection.Previous));
-            if (Keyboard.FocusedElement != seen[i]) bad.Add($"back from {Tell(seen[(i + 1) % seen.Count])}: {Keyboard.FocusedElement}");
+            if (Keyboard.FocusedElement != seen[i]) bad.Add($"back from {Tell(seen[(i + 1) % seen.Count])}: {(Keyboard.FocusedElement is FrameworkElement other ? Tell(other) : "nowhere")}, not {Tell(seen[i])}");
         }
         return bad;
     }
@@ -212,14 +212,5 @@ public sealed class KeyboardTests(Screen screen)
                 return box.Left < -.5 || box.Top < -.5 && box.Height <= view.ActualHeight || box.Right > view.ActualWidth + .5 || box.Bottom > view.ActualHeight + .5 && box.Height <= view.ActualHeight;
             }
         return false;
-    }
-}
-
-/// <summary>Skipped anywhere but on GitHub.</summary>
-public sealed class OnGitHubFactAttribute : FactAttribute
-{
-    public OnGitHubFactAttribute()
-    {
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") Skip = "Opens a window on the screen: runs on GitHub.";
     }
 }

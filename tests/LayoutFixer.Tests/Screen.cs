@@ -69,3 +69,15 @@ public sealed class Screen : IDisposable
         }
     }
 }
+
+/// <summary>
+/// Even far outside of the screen a window may take the keyboard from the person at the computer, and the person may take it from the test.
+/// So these tests run on GitHub, where nobody works.
+/// </summary>
+public sealed class OnGitHubFactAttribute : FactAttribute
+{
+    public OnGitHubFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") Skip = "Takes the keyboard: runs on GitHub.";
+    }
+}
