@@ -23,7 +23,7 @@ public sealed class SettingsTests : IDisposable
         var old = Directory.CreateDirectory(Path.Combine(work, "old")).FullName;
         File.WriteAllText(Path.Combine(old, "settings.json"), """{ "HotkeyModifiers": 6, "HotkeyVk": 120 }""");
         Assert.True(AppFolder.MoveIn([old]));
-        var settings = AppSettings.Load();
+        var settings = AppSettings.Load(); // The file has no Schema yet.
         Assert.Equal("Ctrl+Shift+F9", settings.HotkeyDisplayName());
         Assert.True(settings.ShowHint && settings.Animation);
         Assert.True(File.Exists(Path.Combine(old, "settings.json")));
@@ -38,6 +38,7 @@ public sealed class SettingsTests : IDisposable
     [InlineData("")]
     [InlineData("{")]
     [InlineData("[]")]
+    [InlineData("""{ "Schema": 2, "HotkeyVk": 120 }""")] // Of a newer version.
     public void SpoiledSettingsAreTheUsualOnes(string text)
     {
         Directory.CreateDirectory(AppFolder.Path);

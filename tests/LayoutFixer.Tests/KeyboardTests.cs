@@ -48,6 +48,17 @@ public sealed class KeyboardTests(Screen screen)
         Assert.Null(TranslITMap.TargetLayout);
         Press(window, Key.Escape);
         Assert.False(window.IsVisible);
+
+        // It comes back with the text, with a layout added meanwhile and with the keyboard in the field.
+        TranslITMap.Layouts = [.. TranslITMap.Layouts, "new"];
+        window.Show();
+        Settle();
+        Assert.Equal("привет", window.Input.Text);
+        Assert.Contains("new", Named<ComboBox>(window, "В какую раскладку").Items.OfType<string>());
+        Assert.Null(TranslITMap.TargetLayout);
+        Assert.Same(window.Input, FocusManager.GetFocusedElement(window));
+        TranslITMap.Reload();
+        window.CloseForGood();
     });
 
     [OnGitHubFact]
