@@ -38,7 +38,7 @@ public sealed class ContrastTests(Screen screen)
                 Assert.True(all.Count > 100);
                 worst[$"{theme} {pair.Id}"] = all.Min();
             }
-        hand.Close();
+        hand.CloseForGood();
         window.Close();
         app.Theme.Choose(ThemeChoice.System);
         app.Theme.ChoosePair("iris");

@@ -6,12 +6,14 @@ using BusyGarden.Wpf;
 
 namespace LayoutFixer.Screens;
 
-/// <summary>Type on the left, read on the right.</summary>
+/// <summary>Type on the left, read on the right. The cross hides it, and what was typed stays until the program ends.</summary>
 internal sealed class TextWindow : BusyGardenWindow
 {
     private readonly TextBlock poke = new TextBlock { TextWrapping = TextWrapping.Wrap }.Say(TextBlock.TextProperty, "hand.no-keys");
     private readonly Border bar = new() { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 12) };
     private readonly DispatcherTimer hide = new() { Interval = TimeSpan.FromSeconds(4) };
+    private readonly ComboBox target = new() { MinWidth = 150, VerticalAlignment = VerticalAlignment.Center };
+    private bool filling;
 
     internal TextBox Input { get; } = Field("hand.input");
     internal TextBox Output { get; } = Field("hand.output");
@@ -21,6 +23,7 @@ internal sealed class TextWindow : BusyGardenWindow
         this.Say(TitleProperty, "menu.by-hand");
         (Width, Height, MinWidth, MinHeight) = (720, 340, 480, 300);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        HideOnClose = true;
         Sign = new FlowerSign { BloomOnHover = true };
         Output.IsReadOnly = true;
 
@@ -31,13 +34,12 @@ internal sealed class TextWindow : BusyGardenWindow
         BusyGarden.Wpf.Sign.SetIcon(copy, "copy");
         copy.Click += (_, _) => { if (Output.Text != "") Windows32.ClipboardText.Set(Output.Text); };
 
-        var target = new ComboBox { MinWidth = 150, VerticalAlignment = VerticalAlignment.Center };
         target.Say(AutomationProperties.NameProperty, "hand.which-layout");
         target.Items.Add(new ComboBoxItem().Say(ContentProperty, "hand.automatic"));
-        foreach (var layout in TranslITMap.Layouts) target.Items.Add(layout);
-        target.SelectedIndex = TranslITMap.TargetLayout == null ? 0 : Math.Max(0, TranslITMap.Layouts.IndexOf(TranslITMap.TargetLayout) + 1);
+        Fill();
         target.SelectionChanged += (_, _) =>
         {
+            if (filling) return;
             TranslITMap.TargetLayout = target.SelectedIndex <= 0 ? null : (string)target.SelectedItem;
             TablePage.Keep();
             Correct();
@@ -65,6 +67,23 @@ internal sealed class TextWindow : BusyGardenWindow
         foreach (var part in new UIElement[] { bar, below, fields }) all.Children.Add(part);
         Content = all;
         Loaded += (_, _) => Input.Focus();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible || !IsLoaded) return;
+            Fill();
+            Correct();
+            _ = Dispatcher.InvokeAsync(() => { Input.Focus(); }, DispatcherPriority.Loaded);
+        };
+    }
+
+    /// <summary>The table of letters may have changed while the window was hidden.</summary>
+    private void Fill()
+    {
+        filling = true;
+        while (target.Items.Count > 1) target.Items.RemoveAt(1);
+        foreach (var layout in TranslITMap.Layouts) target.Items.Add(layout);
+        target.SelectedIndex = TranslITMap.TargetLayout == null ? 0 : Math.Max(0, TranslITMap.Layouts.IndexOf(TranslITMap.TargetLayout) + 1);
+        filling = false;
     }
 
     private void Correct() => Output.Text = TranslITMap.Convert(Input.Text);

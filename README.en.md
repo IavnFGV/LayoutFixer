@@ -48,13 +48,13 @@ In the **table of letters** a row holds the letters of one key in different layo
 
 ![Table of letters](docs/images/en/table.png)
 
-The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed. If the file of the settings or of the table gets spoiled, Busy Iris opens with the usual ones and keeps the spoiled file beside: `settings.broken-1.json` or `transliteration.broken-1.json`. The section “Table of letters” tells about the table.
+The settings and the table are in `%LOCALAPPDATA%\LayoutFixer`. They stay when the program is updated or removed. If the file of the settings or of the table gets spoiled, or the settings are of a newer version, Busy Iris opens with the usual ones and keeps the spoiled file beside: `settings.broken-1.json` or `transliteration.broken-1.json`. The section “Table of letters” tells about the table.
 
-The cross only hides the window. “Exit” in the menu near the clock ends the program.
+The cross only hides the window, and the text in “Correct by hand” stays while Busy Iris works. “Exit” in the menu near the clock ends the program.
 
 ## Updates, feedback and your texts
 
-- **Update:** the program shows the installed version, the new one and what has changed, with a button to update. After the start and then once a day it asks GitHub for the list of versions and nothing else; you can turn this off there. It downloads and installs only when you press the button.
+- **Update:** the program shows the installed version, the new one and what has changed, with a button to update. It asks GitHub for the list of versions and nothing else: after the start, once a day and when you open this page. Its own checks can be turned off there. It downloads and installs only when you press the button.
 - **Write to the developer:** a message is sent only when you press the button, and you see everything in it first. If it cannot be sent, an archive is saved to the disk.
 - **What you type** is remembered only if you agreed: the last letters, in memory, until `Enter`, a click, an arrow key or another window. A password you type stays in memory until then too. It is off by default.
 - **Texts** are not saved and not sent anywhere. The journal holds only the time, the length of the text and the layout. LayoutFixer 0.6 wrote the texts themselves to `layoutfixer.log` in the user's folder; you can delete that file in the section “Correction”.

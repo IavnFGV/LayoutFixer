@@ -31,7 +31,11 @@ public sealed class WindowTests(Screen screen)
         Assert.Equal(2, app.Windows.OfType<BusyGardenWindow>().Count());
         foreach (var open in new Window[] { window, hand })
             Assert.DoesNotContain(Texts(open), text => text.Length > 1 && text != "Русский" && !text.Contains("привет") && text.Any(letter => letter is >= 'А' and <= 'я'));
-        hand.Close();
+        hand.Close(); // The cross hides this one too.
+        Settle();
+        Assert.False(hand.IsVisible);
+        Assert.Equal(2, app.Windows.OfType<BusyGardenWindow>().Count());
+        hand.CloseForGood();
         Assert.Single(app.Windows.OfType<BusyGardenWindow>());
 
         // The cross hides, the same window comes back.

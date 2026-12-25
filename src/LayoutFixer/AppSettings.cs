@@ -9,6 +9,10 @@ public sealed class AppSettings
 {
     internal const int Alt = 1, Control = 2, Shift = 4, Win = 8;
 
+    /// <summary>Raised when an older version would read the file wrongly. A file without the number is as old as the first ones.</summary>
+    internal const int Known = 1;
+    public int Schema { get; set; } = Known;
+
     public int HotkeyModifiers { get; set; } = Control | Alt;
     public int HotkeyVk { get; set; } = 0x77; // F8
     public bool ShowHint { get; set; } = true;
@@ -40,9 +44,10 @@ public sealed class AppSettings
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return new(); }
     }
 
+    /// <returns>Null for a spoiled file and for a file of a newer version: the next Save would wipe what is new in it.</returns>
     private static AppSettings? Read(string text)
     {
-        try { return JsonSerializer.Deserialize<AppSettings>(text); }
+        try { return JsonSerializer.Deserialize<AppSettings>(text) is { Schema: >= 1 and <= Known } settings ? settings : null; }
         catch (JsonException) { return null; }
     }
 

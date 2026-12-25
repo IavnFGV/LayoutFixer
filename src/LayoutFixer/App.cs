@@ -178,12 +178,7 @@ internal sealed class App(bool demo, bool updated) : Application
 
     internal void ShowText()
     {
-        if (text == null)
-        {
-            text = new TextWindow();
-            text.Closed += (closed, _) => { if (text == closed) text = null; };
-        }
-        Open(text);
+        Open(text ??= new TextWindow());
     }
 
     private void Open(BusyGardenWindow window)

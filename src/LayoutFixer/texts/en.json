@@ -82,7 +82,7 @@
   "feedback.journal": "The journal has times, the length of a text and the layout. The text itself is not there.",
   "about.purpose": "Fixes the keyboard layout: “ghbdtn” becomes “привет”.",
   "about.story": "In Greek myths Iris is the goddess of the rainbow and the messenger of the gods, she carried words between heaven and earth. In Greek iris is both the rainbow and the flower. The program carries words between two worlds too, only these are keyboard layouts. Its hero is the yellow heart of the flower: it becomes a text cursor, passes along the word and corrects it.",
-  "about.network": "Once a day the program asks GitHub for the list of versions; you can turn this off in “Update”. It downloads a new version from there only when you press the button. A message to the developer goes to their server, also only when you press the button. Your texts are not sent anywhere.",
+  "about.network": "The program asks GitHub for the list of versions: after the start, once a day and on the Update page. Its own checks can be turned off there. It downloads a new version from there only when you press the button. A message to the developer goes to their server, also only when you press the button. Your texts are not sent anywhere.",
   "about.licence": "The program is open source, licence AGPL-3.0.",
   "about.source": "Source code",
   "about.garden": "Busy Garden",
